@@ -5,17 +5,17 @@ window.VELARIO = {
   // (GitHub > Actions > "Crear enlaces de pago"). Mientras estén vacíos, el botón no deja pagar.
   // La vela "para siempre" no tiene enlace fijo: se consulta el precio por correo (ver README).
   enlaces: {
-    primera: "https://buy.stripe.com/test_8x228r3rT8Qd7Ny5CggIo08",  // Primera vela (de un día), 1 €. Solo se ofrece si este navegador no ha comprado antes.
-    dia: "https://buy.stripe.com/test_6oU4gzfaB8Qd1paggUgIo09",      // Vela de un día, 2 €
-    semana: "https://buy.stripe.com/test_fZubJ1geF8Qd0l66GkgIo0a",   // Vela de 7 días, 5 €
-    memorial: "https://buy.stripe.com/test_dRm9ATgeFc2pd7S1m0gIo0b"  // Vela de un mes (30 días), 9 €
+    primera: "https://buy.stripe.com/test_6oUfZh4vXd6td7Se8MgIo0g",  // Primera vela (de un día), 1 €. Solo se ofrece si este navegador no ha comprado antes.
+    dia: "https://buy.stripe.com/test_fZucN58Md0jH2ted4IgIo0h",      // Vela de un día, 2 €
+    semana: "https://buy.stripe.com/test_8x23cvfaBaYlc3O4ycgIo0i",   // Vela de 7 días, 5 €
+    memorial: "https://buy.stripe.com/test_00w3cv2nP6I5fg0e8MgIo0j"  // Vela de un mes (30 días), 9 €
   },
   // Versión en inglés (en/), en dólares. También los crea scripts/crear-enlaces.mjs.
   enlaces_en: {
-    primera: "https://buy.stripe.com/test_eVq00jbYpd6t6Ju8OsgIo0c",  // First candle (one day), $1
-    dia: "https://buy.stripe.com/test_bJe7sLgeFfeBfg0d4IgIo0d",      // One-day candle, $3
-    semana: "https://buy.stripe.com/test_aFa7sLbYp3vT2te8OsgIo0e",   // 7-day candle, $7
-    memorial: "https://buy.stripe.com/test_6oU4gz7I91nLebW5CggIo0f"  // One-month candle, $12
+    primera: "https://buy.stripe.com/test_fZu8wP7I98Qd2te8OsgIo0k",  // First candle (one day), $1
+    dia: "https://buy.stripe.com/test_cNi00j7I9feB3xi7KogIo0l",      // One-day candle, $3
+    semana: "https://buy.stripe.com/test_9B6cN5aUl7M92ted4IgIo0m",   // 7-day candle, $7
+    memorial: "https://buy.stripe.com/test_7sY3cvfaB8Qd0l69SwgIo0n"  // One-month candle, $12
   },
   contacto: "" // correo de contacto que aparecerá en la web (lo pone Eli)
 };
