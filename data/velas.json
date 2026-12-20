@@ -1,6 +1,30 @@
 {
- "actualizado": "2026-12-20T21:31:46.954Z",
+ "actualizado": "2026-12-20T22:21:28.731Z",
  "velas": [
+  {
+   "id": "66f26f4fd47f",
+   "tipo": "semana",
+   "inicio": 1797803075000,
+   "fin": 1798407875000,
+   "forma": "fina",
+   "color": "blanco",
+   "tam": "g",
+   "adorno": "dorado",
+   "para": "Noctua",
+   "mensaje": "Para que quien encienda una vela consiga su deseo"
+  },
+  {
+   "id": "ea98696eb628",
+   "tipo": "memorial",
+   "inicio": 1797802439000,
+   "fin": 1800394439000,
+   "forma": "fina",
+   "color": "salvia",
+   "tam": "g",
+   "adorno": "dorado",
+   "para": "Noctua",
+   "mensaje": "Para que todas las personas que enciendan su vela por sus seres queridos y por sus deseos"
+  },
   {
    "id": "a30e983bcee6",
    "tipo": "semana",
