@@ -1,6 +1,18 @@
 {
- "actualizado": "2026-12-20T22:21:28.731Z",
+ "actualizado": "2026-12-20T23:12:58.758Z",
  "velas": [
+  {
+   "id": "0f9cda32f22e",
+   "tipo": "semana",
+   "inicio": 1797807738000,
+   "fin": 1798412538000,
+   "forma": "fina",
+   "color": "rojo",
+   "tam": "g",
+   "adorno": "dorado",
+   "para": "Eli",
+   "mensaje": "Tq eli"
+  },
   {
    "id": "66f26f4fd47f",
    "tipo": "semana",
