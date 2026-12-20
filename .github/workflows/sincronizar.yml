@@ -13,7 +13,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      # ref: main → siempre la última versión (si no, una ejecución en cola usaría la de cuando se lanzó y su push chocaría).
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -28,5 +31,5 @@ jobs:
             git config user.email "velario-bot@users.noreply.github.com"
             git add data/velas.json
             git commit -m "Velas actualizadas"
-            git push
+            git push || { git fetch -q origin main && git reset -q --hard origin/main && node scripts/sincronizar.mjs && git add data/velas.json && { git diff --cached --quiet || git commit -qm "Velas actualizadas"; } && git push; }
           fi
