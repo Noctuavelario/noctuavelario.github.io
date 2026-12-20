@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Noctua Velario · Some lights never go out</title>
+<meta name="description" content="Light a candle for someone you love, for someone who is fighting, or for what you wish for. It burns on a glass altar under the starry night, beside the candles of many others.">
+<meta property="og:title" content="Noctua Velario · Some lights never go out">
+<meta property="og:description" content="For those who are gone. For those who are fighting. For what you wish for with all your heart.">
+<meta property="og:image" content="../img/og.png">
+<link rel="alternate" hreflang="es" href="../">
+<link rel="alternate" hreflang="en" href="./">
+<link rel="icon" href="../img/icono.png">
+<link rel="preload" href="../fonts/CormorantGaramond-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<header class="barra">
+  <a class="logo" href="./"><span></span>Noctua Velario</a>
+  <nav><a href="#velas">The candles</a><a href="#encender">Prices</a><a href="#preguntas">FAQ</a><a class="idioma" href="../" hreflang="es" lang="es">ES</a><a class="boton" href="#encender">Light one</a></nav>
+</header>
+
+<main>
+<div class="heroe" id="velas">
+  <div class="texto">
+    <h1>Some lights never go out</h1>
+    <p>For those who are gone. For those who are fighting. For what you wish for with all your heart. Light a candle and let it burn here, beside the candles of so many others who also hope, remember and love.</p>
+    <div class="acc"><a class="boton" href="#encender">Light a candle</a><a class="sec" href="#buscador">Find a candle</a></div>
+  </div>
+  <div class="escena" id="altar"></div>
+</div>
+<p class="contador" id="contador">Lighting the candles…</p>
+<div class="mias" id="mias"></div>
+<div class="buscador" id="buscador">
+  <input type="search" id="buscar" placeholder="Search for a candle by name" aria-label="Search for a candle by name" autocomplete="off">
+  <ul class="resultados" id="resultados" aria-live="polite"></ul>
+</div>
+<p class="mas-titulo" id="mas-titulo" hidden>More candles burning</p>
+<div id="mas"></div>
+<section id="eternas-sec" hidden>
+  <h2>The ones that never go out</h2>
+  <p class="intro">Candles lit forever, in memory of someone.</p>
+  <div id="eternas"></div>
+</section>
+
+<div class="envoltorio">
+  <section id="encender">
+    <h2>How long it will burn</h2>
+    <p class="intro">Choose its shape, its color and a detail. You write who it is for and your message just before paying.</p>
+    <div class="probador">
+      <div class="escena" id="probador"></div>
+      <div class="controles">
+        <div><h3>Duration</h3>
+          <div class="duraciones" id="duraciones">
+            <button type="button" data-k="tipo" data-v="dia"><b>One day</b><span id="precio-dia">$3</span><small>An exam, a doctor’s appointment, a special date.</small></button>
+            <button type="button" data-k="tipo" data-v="semana"><b>One week</b><span>$7</span><small>To keep someone company through a hard week.</small></button>
+            <button type="button" data-k="tipo" data-v="memorial"><b>One month</b><span>$12</span><small>In memory of someone, with its own page.</small></button>
+            <button type="button" data-k="tipo" data-v="eterna"><b>Forever</b><span>Ask for price</span><small>It never goes out. Write to us.</small></button>
+          </div>
+          <div class="sub" id="notaPrimera" hidden></div>
+        </div>
+        <div><h3>Shape</h3><div class="opciones" id="optForma"></div></div>
+        <div><h3>Color</h3><div class="muestras" id="optColor"></div><div class="sub" id="nombreColor"></div></div>
+        <div><h3>Size</h3><div class="opciones" id="optTam"></div></div>
+        <div><h3>Detail</h3><div class="opciones" id="optAdorno"></div></div>
+        <div id="cajaPrueba"><h3>See how the name looks</h3><input type="text" id="prueba" maxlength="18" placeholder="Grace" aria-label="Sample name">
+          <div class="sub">This is only a preview. You type the real name when paying, and it is engraved if you choose to show it on the altar.</div></div>
+        <div class="pagar"><a class="boton" id="pagar">Light it</a><span class="sub" id="notaPago" hidden></span></div>
+        <p class="sub">Secure payment with Stripe: Noctua Velario never sees your card. The candle is lit right away and starts whole; it burns down little by little over the time you choose.</p>
+      </div>
+    </div>
+    <p class="aviso"><strong>Noctua Velario is a symbolic gesture.</strong> Lighting a candle does not guarantee any outcome. By lighting it you agree that it is lit immediately and that, as digital content, you lose the right of withdrawal. 18+ only.</p>
+  </section>
+
+  <section>
+    <h2>How it works</h2>
+    <div class="pasos">
+      <div><b>1. Design your candle</b>Choose how long it burns, its shape, its color and a detail.</div>
+      <div><b>2. Say who it is for</b>A name and, if you like, a short message. You decide whether they show on the altar.</div>
+      <div><b>3. It is lit</b>It appears on the altar within minutes and you get its link to share.</div>
+    </div>
+  </section>
+
+  <section id="preguntas" class="preguntas">
+    <h2>Questions</h2>
+    <details><summary>Is it a real candle?</summary><p>It is a digital candle that burns on the Noctua Velario altar for the time you choose. It is a symbolic gesture, like lighting a candle at home while thinking of someone.</p></details>
+    <details><summary>Can I see it burn down?</summary><p>Yes. It starts whole and burns down in real time until the end of the time you chose. When it is spent, it makes room for other candles.</p></details>
+    <details><summary>Is it religious?</summary><p>Noctua Velario does not belong to any church or faith. Everyone gives it their own meaning: a memory, a prayer, a wish or a hug from afar.</p></details>
+    <details><summary>Does it guarantee anything?</summary><p>No. We do not promise that a wish will come true or any other outcome.</p></details>
+    <details><summary>Who sees my message?</summary><p>If you keep it private, nobody: the candle appears without a name or message. If you choose to show it, it appears on the altar and on the candle’s page. You can ask us to remove it at any time.</p></details>
+    <details><summary>What is the forever candle?</summary><p>It burns on its own altar for as long as Noctua Velario exists, with its name, its message and a printable keepsake. Write to us with the design you like and we will tell you the price.</p></details>
+    <details><summary>Can I get a refund?</summary><p>The candle is lit as soon as you pay, so there is no right of withdrawal. If there is a billing error or the candle does not appear, write to us and we will fix it.</p></details>
+  </section>
+
+  <footer>
+    <a href="legal/legal-notice.html">Legal notice</a>·<a href="legal/terms.html">Terms</a>·<a href="legal/privacy.html">Privacy</a>·<a href="../" hreflang="es">Español</a>
+    <p>Noctua Velario does not use tracking cookies.</p>
+  </footer>
+</div>
+</main>
+<script src="../js/config.js"></script>
+<script src="js/textos-en.js"></script>
+<script src="../js/dibujo.js"></script>
+<script src="../js/escena.js"></script>
+<script src="../js/velas.js"></script>
+<script src="../js/portada.js"></script>
+</body>
+</html>

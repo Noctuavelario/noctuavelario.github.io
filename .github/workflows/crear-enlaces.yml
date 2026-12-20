@@ -1,0 +1,48 @@
+name: Crear enlaces de pago
+# Se lanza a mano (Actions > Crear enlaces de pago > Run workflow).
+# Sin "eterna_importe": crea los 8 enlaces normales una sola vez y los guarda en js/config.js.
+# Con "eterna_importe": crea solo el enlace de una vela para siempre con ese precio y lo muestra en el registro.
+on:
+  workflow_dispatch:
+    inputs:
+      sitio:
+        description: "Dirección de la web, p. ej. https://usuario.github.io/velario"
+        required: true
+      eterna_importe:
+        description: "Solo para una vela para siempre: precio en céntimos (p. ej. 3000 = 30 €). Déjalo vacío para los enlaces normales."
+        required: false
+        default: ""
+      eterna_moneda:
+        description: "Solo para una vela para siempre: eur o usd"
+        required: false
+        default: "eur"
+      eterna_diseno:
+        description: "Solo para una vela para siempre: diseño, p. ej. f-fina_c-blanco_t-g_d-dorado"
+        required: false
+        default: ""
+permissions:
+  contents: write
+jobs:
+  crear:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Crear productos y enlaces en Stripe
+        env:
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+          SITIO: ${{ inputs.sitio }}
+          ETERNA_IMPORTE: ${{ inputs.eterna_importe }}
+          ETERNA_MONEDA: ${{ inputs.eterna_moneda }}
+          ETERNA_DISENO: ${{ inputs.eterna_diseno }}
+        run: node scripts/crear-enlaces.mjs
+      - name: Guardar los enlaces en la web
+        if: ${{ inputs.eterna_importe == '' }}
+        run: |
+          git config user.name "velario-bot"
+          git config user.email "velario-bot@users.noreply.github.com"
+          git add js/config.js
+          git commit -m "Enlaces de pago de Stripe" || echo "Sin cambios"
+          git push

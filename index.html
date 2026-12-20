@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Noctua Velario · Hay luces que no se apagan</title>
+<meta name="description" content="Enciende una vela por alguien a quien quieres, por quien está luchando o por lo que deseas. Arde en un altar de cristal bajo la noche estrellada, junto a las de muchas otras personas.">
+<meta property="og:title" content="Noctua Velario · Hay luces que no se apagan">
+<meta property="og:description" content="Por quien ya no está. Por quien está luchando. Por lo que deseas con todas tus fuerzas.">
+<meta property="og:image" content="img/og.png">
+<link rel="alternate" hreflang="es" href="./">
+<link rel="alternate" hreflang="en" href="en/">
+<link rel="icon" href="img/icono.png">
+<link rel="preload" href="fonts/CormorantGaramond-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="barra">
+  <a class="logo" href="./"><span></span>Noctua Velario</a>
+  <nav><a href="#velas">Las velas</a><a href="#encender">Precios</a><a href="#preguntas">Preguntas</a><a class="idioma" href="en/" hreflang="en" lang="en">EN</a><a class="boton" href="#encender">Encender</a></nav>
+</header>
+
+<main>
+<div class="heroe" id="velas">
+  <div class="texto">
+    <h1>Hay luces que no se apagan</h1>
+    <p>Por quien ya no está. Por quien está luchando. Por lo que deseas con todas tus fuerzas. Enciende una vela y deja que arda aquí, junto a las de tantas personas que también esperan, recuerdan y quieren.</p>
+    <div class="acc"><a class="boton" href="#encender">Encender una vela</a><a class="sec" href="#buscador">Buscar una vela</a></div>
+  </div>
+  <div class="escena" id="altar"></div>
+</div>
+<p class="contador" id="contador">Encendiendo las velas…</p>
+<div class="mias" id="mias"></div>
+<div class="buscador" id="buscador">
+  <input type="search" id="buscar" placeholder="Busca una vela por su nombre" aria-label="Buscar una vela por su nombre" autocomplete="off">
+  <ul class="resultados" id="resultados" aria-live="polite"></ul>
+</div>
+<p class="mas-titulo" id="mas-titulo" hidden>Más velas encendidas</p>
+<div id="mas"></div>
+<section id="eternas-sec" hidden>
+  <h2>Las que nunca se apagan</h2>
+  <p class="intro">Velas encendidas para siempre, en recuerdo de alguien.</p>
+  <div id="eternas"></div>
+</section>
+
+<div class="envoltorio">
+  <section id="encender">
+    <h2>Cuánto tiempo arderá</h2>
+    <p class="intro">Elige su forma, su color y un adorno. Por quién es y su mensaje los escribes justo antes de pagar.</p>
+    <div class="probador">
+      <div class="escena" id="probador"></div>
+      <div class="controles">
+        <div><h3>Duración</h3>
+          <div class="duraciones" id="duraciones">
+            <button type="button" data-k="tipo" data-v="dia"><b>Un día</b><span id="precio-dia">2 €</span><small>Un examen, una cita médica, una fecha especial.</small></button>
+            <button type="button" data-k="tipo" data-v="semana"><b>Una semana</b><span>5 €</span><small>Para acompañar una semana difícil.</small></button>
+            <button type="button" data-k="tipo" data-v="memorial"><b>Un mes</b><span>9 €</span><small>En recuerdo de alguien, con su página propia.</small></button>
+            <button type="button" data-k="tipo" data-v="eterna"><b>Para siempre</b><span>Consultar precio</span><small>Nunca se apaga. Escríbenos.</small></button>
+          </div>
+          <div class="sub" id="notaPrimera" hidden></div>
+        </div>
+        <div><h3>Forma</h3><div class="opciones" id="optForma"></div></div>
+        <div><h3>Color</h3><div class="muestras" id="optColor"></div><div class="sub" id="nombreColor"></div></div>
+        <div><h3>Tamaño</h3><div class="opciones" id="optTam"></div></div>
+        <div><h3>Adorno</h3><div class="opciones" id="optAdorno"></div></div>
+        <div id="cajaPrueba"><h3>Prueba cómo queda el nombre</h3><input type="text" id="prueba" maxlength="18" placeholder="Carmen" aria-label="Nombre de prueba">
+          <div class="sub">Es solo para verlo aquí. El nombre de verdad lo escribes al pagar, y sale grabado si eliges que se vea en el altar.</div></div>
+        <div class="pagar"><a class="boton" id="pagar">Encender</a><span class="sub" id="notaPago" hidden></span></div>
+        <p class="sub">Pago seguro con Stripe: Noctua Velario nunca ve tu tarjeta. La vela se enciende al momento y empieza entera; arde y baja poco a poco durante el tiempo que elijas.</p>
+      </div>
+    </div>
+    <p class="aviso"><strong>Noctua Velario es un gesto simbólico.</strong> Encender una vela no garantiza ningún resultado. Al encenderla aceptas que se encienda al momento y que, por ser contenido digital, pierdes el derecho de desistimiento. Solo para mayores de 18 años.</p>
+  </section>
+
+  <section>
+    <h2>Cómo funciona</h2>
+    <div class="pasos">
+      <div><b>1. Diseña tu vela</b>Elige cuánto tiempo arderá, su forma, su color y un adorno.</div>
+      <div><b>2. Escribe por quién es</b>Un nombre y, si quieres, un mensaje corto. Tú decides si se ven en el altar.</div>
+      <div><b>3. Se enciende</b>Aparece en el altar en unos minutos y recibes su enlace para compartirlo.</div>
+    </div>
+  </section>
+
+  <section id="preguntas" class="preguntas">
+    <h2>Preguntas</h2>
+    <details><summary>¿Es una vela real?</summary><p>Es una vela digital que arde en el altar de Noctua Velario durante el tiempo que elijas. Es un gesto simbólico, como encender una vela en casa pensando en alguien.</p></details>
+    <details><summary>¿Se ve cómo se consume?</summary><p>Sí. Empieza entera y va bajando con el tiempo real hasta el final del tiempo que has elegido. Cuando se consume, deja su sitio a otras velas.</p></details>
+    <details><summary>¿Es religioso?</summary><p>Noctua Velario no pertenece a ninguna iglesia ni confesión. Cada persona le da su propio sentido: un recuerdo, una oración, un deseo o un abrazo a distancia.</p></details>
+    <details><summary>¿Garantiza algo?</summary><p>No. No prometemos que un deseo se cumpla ni ningún otro resultado.</p></details>
+    <details><summary>¿Quién ve mi mensaje?</summary><p>Si eliges que sea privado, nadie: la vela aparece sin nombre ni mensaje. Si eliges mostrarlo, se ven en el altar y en la página de la vela. Puedes pedir que lo borremos cuando quieras.</p></details>
+    <details><summary>¿Cómo es la vela para siempre?</summary><p>Arde en su propio altar mientras Noctua Velario exista, con su nombre, su mensaje y un recuerdo para imprimir. Escríbenos con el diseño que te guste y te decimos el precio.</p></details>
+    <details><summary>¿Puedo devolverla?</summary><p>La vela se enciende en cuanto pagas, por eso no hay derecho de desistimiento. Si hay un error en el cobro o la vela no aparece, escríbenos y lo arreglamos.</p></details>
+  </section>
+
+  <footer>
+    <a href="legal/aviso-legal.html">Aviso legal</a>·<a href="legal/condiciones.html">Condiciones</a>·<a href="legal/privacidad.html">Privacidad</a>·<a href="aliados.html">Para tiendas y floristerías</a>·<a href="en/" hreflang="en">English</a>
+    <p>Noctua Velario no usa cookies de seguimiento.</p>
+  </footer>
+</div>
+</main>
+<script src="js/config.js"></script>
+<script src="js/dibujo.js"></script>
+<script src="js/escena.js"></script>
+<script src="js/velas.js"></script>
+<script src="js/portada.js"></script>
+</body>
+</html>
