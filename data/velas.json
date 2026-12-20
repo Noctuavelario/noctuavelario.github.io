@@ -1,1 +1,17 @@
-{"actualizado":null,"velas":[]}
+{
+ "actualizado": "2026-12-20T20:48:58.072Z",
+ "velas": [
+  {
+   "id": "d82ac2343255",
+   "tipo": "dia",
+   "inicio": 1797799454000,
+   "fin": 1797885854000,
+   "forma": "vaso",
+   "color": "salvia",
+   "tam": "g",
+   "adorno": "nombre",
+   "para": "Mercedes",
+   "mensaje": "Para recordar a Edmundo"
+  }
+ ]
+}
