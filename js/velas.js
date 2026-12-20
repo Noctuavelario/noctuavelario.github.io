@@ -88,12 +88,13 @@
   // Vela recién pagada en este navegador: se ve al momento (en el altar y en su página) hasta que llega la sincronización.
   function pendiente(lista) {
     const p = leer("velario_pendiente", null);
-    if (!p || !p.id || Date.now() - p.inicio > 3 * 3600000 || (lista || []).some(v => v.id === p.id)) return null;
+    if (!p || !p.id || Date.now() - p.inicio > 24 * 3600000 || (lista || []).some(v => v.id === p.id)) return null;
     return Object.assign({}, p, { pendiente: true });
   }
   function guardarPendiente(id, tipo, d) {
     const H = (TIPOS[tipo] || TIPOS.dia).horas, ini = Date.now();
-    guardar("velario_pendiente", Object.assign({ id, tipo, inicio: ini, fin: ini + H * 3600000 }, limpiarDiseno(d, tipo)));
+    const n = d && typeof d.para === "string" ? d.para.trim().slice(0, 40) : "";
+    guardar("velario_pendiente", Object.assign({ id, tipo, inicio: ini, fin: ini + H * 3600000 }, limpiarDiseno(d, tipo), n ? { para: n } : {}));
   }
   async function todas() {
     let d = { velas: [] };
@@ -153,7 +154,9 @@
     return "mailto:" + c + "?subject=" + encodeURIComponent(T.asuntoEterna) + "&body=" + encodeURIComponent(T.cuerpoEterna(textoDiseno));
   }
   // Antes de ir a pagar se guarda el diseño, para enseñarlo en la página de gracias.
-  function recordarPedido(tipo, d) { guardar("velario_pedido", { tipo, d: limpiarDiseno(d, tipo), t: Date.now() }); }
+  // El nombre que se probó en el diseñador se guarda solo en este navegador, para que la vela recién pagada lo lleve ya.
+  const nombreProbado = d => (d && typeof d.para === "string" ? d.para.trim().slice(0, 40) : "");
+  function recordarPedido(tipo, d) { const n = nombreProbado(d); guardar("velario_pedido", { tipo, d: Object.assign(limpiarDiseno(d, tipo), n ? { para: n } : {}), t: Date.now() }); }
   const pedido = () => { const p = leer("velario_pedido", null); return p && Date.now() - p.t < 86400000 ? p : null; };
 
   const normal = s => (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();

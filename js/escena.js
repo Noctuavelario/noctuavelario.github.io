@@ -88,14 +88,14 @@
   // Gradas: de atrás (estrecha) a delante (ancha). Devuelve anchos relativos y cuántas velas caben en cada una.
   function gradas(T, W) {
     const ancho = W >= 700, s = escala(W), cw = Math.min(W * (ancho ? .7 : .96), 900);
-    const porFila = Math.max(3, Math.floor(cw * .82 / ((ancho ? 64 : 50) * s)));
+    const porFila = Math.max(3, Math.floor(cw * .82 / ((ancho ? 84 : 66) * s)));
     const out = [];
     for (let i = 0; i < T; i++) { const w = T === 1 ? .88 : .5 + .38 * i / (T - 1); out.push({ w, cap: Math.max(2, Math.round(porFila * w / .88)), sc: .84 + .18 * (T === 1 ? 1 : i / (T - 1)) }); }
     return out;
   }
   const capacidad = (T, W) => gradas(T, W).reduce((a, g) => a + g.cap, 0);
   function gradasPara(n, W, min, max) { let T = min; while (T < max && capacidad(T, W) < n) T++; return T; }
-  function altoAltar(W, T) { const base = W >= 700 ? Math.min(780, W * .62) : W * 1.3; return base + Math.max(0, T - 3) * 40 * escala(W); }
+  function altoAltar(W, T) { const base = W >= 700 ? Math.min(780, W * .62) : W * 1.3; return base + Math.max(0, T - 3) * 46 * escala(W); }
 
   function repartir(n, gs) {
     const total = gs.reduce((a, g) => a + g.cap, 0), cuenta = gs.map(g => Math.floor(n * g.cap / total));
@@ -107,7 +107,7 @@
   // items: [{o: opciones de vela, d: datos de la vela o null}]
   function pintarAltar(x, W, H, dpr, items, cfg) {
     cfg = cfg || {};
-    const ancho = W >= 700, s = escala(W), T = cfg.T || 3, th = (T > 3 ? 36 : 30) * s, dd = 10 * s;
+    const ancho = W >= 700, s = escala(W), T = cfg.T || 3, th = (T > 3 ? 42 : 38) * s, dd = 10 * s;
     const H0 = altoAltar(W, 3), fy = H - H0 * (ancho ? .2 : .18), cY = fy - H0 * .1;
     x.fillStyle = "#0a0809"; x.fillRect(0, 0, W, H); let ci = null;
     if (cfg.ventana !== false) {
@@ -141,9 +141,9 @@
       for (let a = grupo.length - 1; a > 0; a--) { const b = Math.floor(R() * (a + 1)); [grupo[a], grupo[b]] = [grupo[b], grupo[a]]; }
       if (!grupo.length) return;
       tc.setTransform(1, 0, 0, 1, 0, 0); tc.clearRect(0, 0, tmp.width, tmp.height); tc.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const med = Math.min(w / 2 - Math.min(cw * .07, w / (grupo.length + 1)), (grupo.length - 1) * 70 * s / 2), x0 = cx - med, x1 = cx + med;
+      const med = Math.min(w / 2 - Math.min(cw * .07, w / (grupo.length + 1)), (grupo.length - 1) * 92 * s / 2), x0 = cx - med, x1 = cx + med;
       grupo.forEach((p, j) => {
-        const t = grupo.length === 1 ? .5 : j / (grupo.length - 1), px = x0 + (x1 - x0) * t + (R() - .5) * cw * .015;
+        const t = grupo.length === 1 ? .5 : j / (grupo.length - 1), px = x0 + (x1 - x0) * t + (R() - .5) * cw * .01;
         const an = V.dibujar(tc, p.it.o, px, yb, s * gr.sc); an.d = p.it.d; an.apagada = p.it.o.apagada; an.mia = p.it.mia;
         anclas.push(an);
       });
@@ -223,7 +223,10 @@
       if (this.cielo) this.cielo.est = this.cielo.est.filter(e => !this.anclas.some(a => Math.abs(e.x - a.x) < a.W / 2 + 8 * a.k && e.y > a.fy - 40 * a.k && e.y < a.y + 6)); this.t = this.t || Math.random() * 100;
       this.llamas = this.anclas.map((a, i) => this.llamas[i] || V.estadoLlama(i * 31 + 7));
       this.frame(0);
+      if (this.op.listo) this.op.listo(this);
     }
+    // Deja abierta la ficha de una vela concreta (la recién pagada) y devuelve su ancla.
+    resaltar(id) { const a = this.anclas.find(a => a.d && a.d.id === id); if (a && this.ficha) { this.fija = a; this.mostrar(a, true); } return a; }
     destruir() { todas.delete(this); visibles.delete(this); io.unobserve(this.el); lejos.unobserve(this.el); ro.unobserve(this.el); this.cv.remove(); if (this.ficha) this.ficha.remove(); this.est = null; this.w = 0; }
     liberar() { if (!this.w) return; this.cv.width = this.cv.height = 0; this.est = null; this.w = 0; }
     ajustar() { const w = this.el.clientWidth; if (Math.abs(w - this.anchoPrevio) < 8) return; this.anchoPrevio = w; this.cv.style.height = Math.round(this.op.alto(w)) + "px"; if (this.w || visibles.has(this)) this.construir(); }

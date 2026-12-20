@@ -56,7 +56,7 @@ header.barra{max-width:1240px;margin:0 auto;padding:16px 18px;display:flex;align
 .heroe .texto{position:relative;width:min(720px,90%);text-align:center;text-shadow:0 2px 18px #000,0 0 40px #000;z-index:3;margin:0 auto -6vw;padding-top:18px}
 .heroe .texto h1{font-size:clamp(40px,5.2vw,66px)}
 .heroe .texto p{font-family:"Cormorant Garamond",serif;font-size:clamp(19px,1.8vw,23px);color:#efe4d3;line-height:1.4;margin:12px 0 18px}
-@media(max-width:700px){.heroe .texto{width:auto;padding:6px 18px 0;margin-bottom:-40px}}
+@media(max-width:700px){.heroe .texto{width:auto;padding:26px 22px 0;margin-bottom:22px}.heroe .texto h1{margin-bottom:22px;line-height:1.08}.heroe .texto p{margin:0 0 30px;line-height:1.5}}
 .contador{color:var(--suave);text-align:center;margin:6px 16px 0}
 .mias{text-align:center;margin:4px 0 0;color:var(--oro2)}
 .mias p{margin:2px 0}
@@ -120,6 +120,8 @@ footer a{color:var(--suave);margin:0 8px}
 .legal{max-width:760px}
 .legal h1{font-size:40px}
 .legal h2{text-align:left;font-size:1.5rem;margin-top:1.6em}
+.legal table{width:100%;border-collapse:collapse;margin:1em 0;font-size:.92rem}.legal th,.legal td{border:1px solid rgba(255,220,170,.18);padding:8px 10px;text-align:left;vertical-align:top}.legal th{color:var(--oro,#e8c27a);font-weight:600}.legal li{margin:.35em 0}
+@media(max-width:600px){.legal table,.legal tbody,.legal tr,.legal td,.legal th{display:block;width:100%}.legal tr:first-child{display:none}.legal tr{margin-bottom:12px;border:1px solid rgba(255,220,170,.18)}.legal td{border:0;border-bottom:1px solid rgba(255,220,170,.08)}.legal td::before{content:attr(data-label);display:block;color:var(--oro);font-size:.8em;font-weight:600}}
 .portada{text-align:center;padding:30px 0 10px}
 .portada p{color:var(--suave);max-width:640px;margin:10px auto 0}
 .grande{display:flex;justify-content:center;padding:10px 0}

@@ -17,6 +17,9 @@
 
   const MAX_GRADAS = 6, GRADAS_MAS = 4;
   let velas = [], escenas = [], anchoMontado = 0;
+  // ?nueva=<id>: viene de pagar; se baja al altar y se deja abierta la ficha de su vela.
+  let nueva = new URLSearchParams(location.search).get("nueva");
+  const bajar = !!nueva;
   const $ = id => document.getElementById(id);
   const items = lista => lista.map(v => ({ o: D.opciones(v), d: v, mia: D.esMia(v.id) }));
   const abrir = v => { location.href = "vela.html?id=" + encodeURIComponent(v.id); };
@@ -27,7 +30,7 @@
     return new E.Escena(el, {
       alto: w => E.altoAltar(w, gr(w)) * (cfg.ventana === false ? (w >= 700 ? .7 : .85) : 1),
       pintar: (x, w, h, dpr) => E.pintarAltar(x, w, h, dpr, items(lista), { T: gr(w), ventana: cfg.ventana, semilla: cfg.semilla }),
-      ficha: D.ficha, abrir
+      ficha: D.ficha, abrir, listo: cfg.listo
     });
   }
 
@@ -38,7 +41,7 @@
     // Las velas propias de este navegador van primero, para que siempre se vean en el altar principal.
     const orden = [...normales.filter(v => D.esMia(v.id)), ...normales.filter(v => !D.esMia(v.id))];
     const cap = E.capacidad(MAX_GRADAS, W), capMas = E.capacidad(GRADAS_MAS, W);
-    escenas.push(altar($("altar"), orden.slice(0, cap), { semilla: 4 }));
+    escenas.push(altar($("altar"), orden.slice(0, cap), { semilla: 4, listo: sc => { if (nueva && sc.resaltar(nueva)) nueva = null; } }));
     const mas = $("mas"); mas.replaceChildren();
     trozos(orden.slice(cap), capMas).forEach((lista, i) => {
       const el = document.createElement("div"); el.className = "escena altar-mas"; mas.append(el);
@@ -122,7 +125,7 @@
         ev.preventDefault(); const l = $("acepto").closest("label"); l.classList.add("falta"); $("acepto").focus();
         const n = $("notaPago"); n.hidden = false; n.textContent = T.marca; return;
       }
-      if (est.tipo !== "eterna") D.recordarPedido(est.tipo, est);
+      if (est.tipo !== "eterna") D.recordarPedido(est.tipo, Object.assign({}, est, est.adorno === "nombre" ? { para: $("prueba").value } : {}));
     });
     // Los enlaces "Encender" de las tarjetas eligen la duración y bajan al diseñador.
     $("acepto").addEventListener("change", () => { $("acepto").closest("label").classList.remove("falta"); controles(); });
@@ -133,7 +136,7 @@
   function iniciar() {
     disenador();
     $("buscar").addEventListener("input", buscar);
-    actualizar();
+    actualizar().then(() => { if (bajar) $("altar").scrollIntoView({ block: "center" }); });
     // Cada 5 minutos se vuelven a leer las velas: entran las nuevas y las demás bajan un poco.
     setInterval(actualizar, 300000);
     let t = null;
