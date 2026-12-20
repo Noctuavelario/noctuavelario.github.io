@@ -10,7 +10,7 @@ Noctua Velario es una web estática con un altar de velas en vivo. Los pagos los
 2. Arriba, activa **Modo de prueba** (Test mode).
 3. Ve a **Configuración > Detalles públicos de la empresa** y en «Condiciones del servicio» pon:
    `https://elissaworks10-hue.github.io/noctua-velario/legal/condiciones.html`
-   (Sin esto, Stripe no deja exigir la aceptación de las condiciones).
+   Si en modo prueba no aparece (pide «activar productos»), sáltalo: los enlaces se crean igual, con el aviso de las condiciones junto al botón de pago, y el cliente marca la casilla de aceptación en la web antes de pagar. Cuando actives la cuenta real, pon la URL y vuelve a crear los enlaces para que Stripe muestre también su casilla.
 4. Ve a **Desarrolladores > Claves de API > Crear clave restringida**. Nómbrala `noctua-velario` y dale estos permisos:
    - Products: escritura
    - Prices: escritura

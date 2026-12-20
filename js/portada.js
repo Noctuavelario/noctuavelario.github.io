@@ -12,7 +12,7 @@
     sinResultados: "Ahora mismo no hay ninguna vela encendida con ese nombre.",
     tuyaSigue: "Tu vela sigue encendida", ver: "verla",
     descripcion: d => [T.formas[d.forma], T.colores[d.color].toLowerCase(), T.tams[d.tam].toLowerCase(), T.adornos[d.adorno].toLowerCase()].join(", "),
-    sinEnlace: "Los pagos se activarán muy pronto."
+    sinEnlace: "Los pagos se activarán muy pronto.", marca: "Marca la casilla de arriba para continuar."
   }, D.T.portada || {});
 
   const MAX_GRADAS = 6, GRADAS_MAS = 4;
@@ -117,9 +117,15 @@
     $("prueba").addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => probador.rehacer({}), 120); });
     $("pagar").addEventListener("click", ev => {
       if ($("pagar").getAttribute("aria-disabled")) { ev.preventDefault(); return; }
+      // Consentimiento expreso antes de pagar (desistimiento, art. 103 m TRLGDCU). No hace falta para consultar el precio.
+      if (est.tipo !== "eterna" && !$("acepto").checked) {
+        ev.preventDefault(); const l = $("acepto").closest("label"); l.classList.add("falta"); $("acepto").focus();
+        const n = $("notaPago"); n.hidden = false; n.textContent = T.marca; return;
+      }
       if (est.tipo !== "eterna") D.recordarPedido(est.tipo, est);
     });
     // Los enlaces "Encender" de las tarjetas eligen la duración y bajan al diseñador.
+    $("acepto").addEventListener("change", () => { $("acepto").closest("label").classList.remove("falta"); controles(); });
     document.querySelectorAll("[data-elige]").forEach(a => a.addEventListener("click", () => { est.tipo = a.dataset.elige; controles(); }));
     controles();
   }

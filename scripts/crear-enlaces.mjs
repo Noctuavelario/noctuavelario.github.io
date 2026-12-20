@@ -29,7 +29,9 @@ const JUEGOS = [
       muro: "¿Mostrar nombre y mensaje en el altar?", no: "No, vela privada", si: "Sí, que se vean",
       condiciones: "/legal/condiciones.html",
       acepto: (u) => "Acepto las [condiciones](" + u + "), confirmo que soy mayor de 18 años y pido que la vela se encienda ahora; " +
-        "por ser contenido digital, pierdo el derecho de desistimiento. Es un gesto simbólico y no garantiza ningún resultado."
+        "por ser contenido digital, pierdo el derecho de desistimiento. Es un gesto simbólico y no garantiza ningún resultado.",
+      alPagar: (u) => "Al pagar aceptas las [condiciones](" + u + "), confirmas que eres mayor de 18 años y pides que la vela se encienda ahora; " +
+        "por ser contenido digital, pierdes el derecho de desistimiento. Es un gesto simbólico y no garantiza ningún resultado."
     }
   },
   {
@@ -46,7 +48,9 @@ const JUEGOS = [
       muro: "Show name and message on the altar?", no: "No, keep it private", si: "Yes, show it",
       condiciones: "/en/legal/terms.html",
       acepto: (u) => "I accept the [terms](" + u + "), confirm I am 18 or older and ask for the candle to be lit now; " +
-        "as it is digital content, I lose the right of withdrawal. It is a symbolic gesture and guarantees no outcome."
+        "as it is digital content, I lose the right of withdrawal. It is a symbolic gesture and guarantees no outcome.",
+      alPagar: (u) => "By paying you accept the [terms](" + u + "), confirm you are 18 or older and ask for the candle to be lit now; " +
+        "as it is digital content, you lose the right of withdrawal. It is a symbolic gesture and guarantees no outcome."
     }
   }
 ];
@@ -62,9 +66,12 @@ async function stripe(ruta, datos) {
   return j;
 }
 
+// Si la cuenta de Stripe aún no tiene la URL de condiciones (Configuración > Datos de la empresa), Stripe no deja
+// exigir la casilla de aceptación. Entonces el aviso va junto al botón de pago; la casilla ya la marca el cliente en la web.
+let conCasilla = true;
 async function crearEnlace(j, v) {
   const precio = await stripe("prices", { currency: j.moneda, unit_amount: String(v.importe), "product_data[name]": v.nombre });
-  const enlace = await stripe("payment_links", {
+  const datos = {
     "line_items[0][price]": precio.id,
     "line_items[0][quantity]": "1",
     submit_type: "pay",
@@ -91,12 +98,20 @@ async function crearEnlace(j, v) {
     "custom_fields[2][dropdown][options][0][value]": "no",
     "custom_fields[2][dropdown][options][1][label]": j.txt.si,
     "custom_fields[2][dropdown][options][1][value]": "si",
-    "consent_collection[terms_of_service]": "required",
-    "custom_text[terms_of_service_acceptance][message]": j.txt.acepto(sitio + j.txt.condiciones),
     "after_completion[type]": "redirect",
     "after_completion[redirect][url]": sitio + j.pagina + "/gracias.html?s={CHECKOUT_SESSION_ID}"
-  });
-  return enlace.url;
+  };
+  const casilla = { "consent_collection[terms_of_service]": "required", "custom_text[terms_of_service_acceptance][message]": j.txt.acepto(sitio + j.txt.condiciones) };
+  const aviso = { "custom_text[submit][message]": j.txt.alPagar(sitio + j.txt.condiciones) };
+  if (conCasilla) {
+    try { return (await stripe("payment_links", { ...datos, ...casilla })).url; }
+    catch (e) {
+      if (!/terms|t[eé]rminos|condiciones/i.test(e.message)) throw e;
+      conCasilla = false;
+      console.log("Aviso: la cuenta de Stripe no tiene URL de condiciones. Los enlaces se crean con el aviso junto al botón de pago (la casilla se marca en la web).");
+    }
+  }
+  return (await stripe("payment_links", { ...datos, ...aviso })).url;
 }
 
 // Modo vela para siempre: un solo enlace con el precio acordado por correo.
