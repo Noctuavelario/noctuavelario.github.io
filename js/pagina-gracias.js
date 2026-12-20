@@ -13,13 +13,15 @@
   if (!s) { $("estado").textContent = T.sinPago; return; }
   const id = await D.idDeSesion(s);
   D.marcarComprada(id);
+  // La vela se ve ya en el altar y en su página desde este navegador, aunque la sincronización tarde unos minutos.
+  if (!(await D.cargar().catch(() => ({ velas: [] }))).velas?.some(x => x.id === id)) D.guardarPendiente(id, p.tipo, p.d);
   const url = new URL("vela.html?id=" + id, location.href).href;
   $("enlace").value = url;
   $("copiar").onclick = async () => { try { await navigator.clipboard.writeText(url); $("copiar").textContent = T.copiado; } catch (e) { $("enlace").select(); } };
   $("whatsapp").href = "https://wa.me/?text=" + encodeURIComponent(T.wa(url));
   // Comprueba cada 30 s si la vela ya está en el altar; cuando está, se dibuja con su nombre grabado.
   for (let i = 0; i < 40; i++) {
-    const r = (await D.activas()).find(x => x.id === id);
+    const r = (await D.activas()).find(x => x.id === id && !x.pendiente);
     if (r) { $("estado").textContent = T.ya; v = r; esc.rehacer({}); return; }
     await new Promise(r => setTimeout(r, 30000));
   }

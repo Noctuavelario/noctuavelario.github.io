@@ -10,7 +10,7 @@
     por: n => "Por " + n, recuerdo: n => /^el\s/i.test(n) ? "En recuerdo del " + n.slice(3) : "En recuerdo de " + n, sinNombre: "Una vela encendida", tuya: "Tu vela",
     contador: n => n === 0 ? "Ahora mismo no hay velas encendidas. La tuya puede ser la primera." :
       (n === 1 ? "1 vela encendida ahora mismo." : n + " velas encendidas ahora mismo.") + " Toca una para ver por quién arde.",
-    pronto: "Muy pronto", comillas: m => "«" + m + "»", tocaOtraVez: "Toca otra vez para abrir su página",
+    pronto: "Muy pronto", llegando: "Su nombre y su mensaje aparecerán en unos minutos.", comillas: m => "«" + m + "»", tocaOtraVez: "Toca otra vez para abrir su página",
     encender: p => "Encender por " + p, consultar: "Consultar precio",
     asuntoEterna: "Quiero una vela para siempre",
     cuerpoEterna: d => "Hola. Me gustaría encender una vela para siempre.\n\nDiseño elegido: " + d + "\n\n¿Cuál sería el precio?\n"
@@ -75,6 +75,7 @@
     add("b", titulo(v));
     if (v.mensaje) add("i", T.comillas(v.mensaje));
     add("small", tiempo(v));
+    if (v.pendiente) add("small", T.llegando);
     add("small", T.tocaOtraVez);
     return f;
   }
@@ -84,11 +85,25 @@
     if (!r.ok) throw new Error("sin datos");
     return r.json();
   }
-  async function activas() {
+  // Vela recién pagada en este navegador: se ve al momento (en el altar y en su página) hasta que llega la sincronización.
+  function pendiente(lista) {
+    const p = leer("velario_pendiente", null);
+    if (!p || !p.id || Date.now() - p.inicio > 3 * 3600000 || (lista || []).some(v => v.id === p.id)) return null;
+    return Object.assign({}, p, { pendiente: true });
+  }
+  function guardarPendiente(id, tipo, d) {
+    const H = (TIPOS[tipo] || TIPOS.dia).horas, ini = Date.now();
+    guardar("velario_pendiente", Object.assign({ id, tipo, inicio: ini, fin: ini + H * 3600000 }, limpiarDiseno(d, tipo)));
+  }
+  async function todas() {
     let d = { velas: [] };
     try { d = await cargar(); } catch (e) {}
+    const lista = d.velas || [], p = pendiente(lista);
+    return p ? [p, ...lista] : lista;
+  }
+  async function activas() {
     const ahora = Date.now();
-    return (d.velas || []).filter(v => v.fin > ahora).sort((a, b) => b.inicio - a.inicio);
+    return (await todas()).filter(v => v.fin > ahora).sort((a, b) => b.inicio - a.inicio);
   }
 
   // id público de una vela = primeros 12 caracteres hex del SHA-256 del id de la sesión de Stripe
@@ -145,7 +160,7 @@
 
   window.Velario = {
     T, TIPOS, FORMAS, TAMS, ADORNOS, COLORES, DEF, limpiarDiseno, opciones, queda, restante, titulo, tiempo, ficha,
-    cargar, activas, idDeSesion, mias, esMia, marcarComprada, yaCompro, codigoAliado, referencia, precio, conPrimera,
+    cargar, activas, todas, guardarPendiente, idDeSesion, mias, esMia, marcarComprada, yaCompro, codigoAliado, referencia, precio, conPrimera,
     urlPago, urlConsulta, recordarPedido, pedido, normal
   };
 })();

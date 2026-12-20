@@ -9,8 +9,7 @@
   }, D.T.vela || {});
   const $ = id => document.getElementById(id);
   const id = new URLSearchParams(location.search).get("id") || location.hash.slice(1);
-  let todas = { velas: [] }; try { todas = await D.cargar(); } catch (e) {}
-  let v = (todas.velas || []).find(x => x.id === id);
+  let v = (await D.todas()).find(x => x.id === id);
   // Página de ejemplo para enseñar a aliados y familias (vela.html?id=ejemplo). No sale en el altar.
   if (!v && id === "ejemplo") {
     const ini = Date.now() - 3 * 86400000;
@@ -30,6 +29,7 @@
   $("titulo").textContent = D.titulo(v);
   document.title = D.titulo(v) + " · " + window.VELARIO.marca;
   if (v.mensaje) $("mensaje").textContent = D.T.comillas(v.mensaje);
+  if (v.pendiente) $("mensaje").textContent = D.T.llegando;
   $("mia").hidden = !D.esMia(v.id);
   const pinta = () => { $("tiempo").textContent = (D.TIPOS[v.tipo] ? D.TIPOS[v.tipo].nombre + " · " : "") + T.encendida(fecha({ day: "numeric", month: "long", year: v.tipo === "eterna" ? "numeric" : undefined })) + (v.tipo === "eterna" ? "" : " · " + D.restante(v.fin - Date.now())); };
   pinta(); setInterval(pinta, 60000);
