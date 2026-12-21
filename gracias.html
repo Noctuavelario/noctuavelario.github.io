@@ -12,14 +12,14 @@
 <header class="barra"><a class="logo" href="./"><span></span>Noctua Velario</a></header>
 <main class="vela-p">
   <div class="escena" id="escena"></div>
-  <h1>Gracias. Tu vela ya arde en el altar.</h1>
-  <p class="tiempo" id="estado">Ya arde en el altar. Su nombre y su mensaje aparecerán en unos minutos.</p>
-  <div class="caja" style="margin:20px auto">
+  <h1 id="titulo">Gracias. Tu vela ya arde en el altar.</h1>
+  <p class="tiempo" id="estado">Su nombre y su mensaje aparecerán en unos minutos.</p>
+  <div class="caja" id="cajaEnlace" style="margin:20px auto">
     <p>Este es el enlace de tu vela. Guárdalo o envíaselo a quien quieras:</p>
     <div class="copiar"><input id="enlace" readonly aria-label="Enlace de tu vela"><button class="boton" id="copiar">Copiar</button></div>
     <p><a class="boton secundario" id="whatsapp" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a></p>
   </div>
-  <p class="aviso">Recibirás el recibo del pago por correo electrónico, enviado por Stripe. Al pagar aceptaste que la vela se encendiera al momento y que, por ser contenido digital, no hay derecho de desistimiento. Si algo no está bien, escríbenos y lo resolvemos.</p>
+  <p class="aviso" id="avisoPago">Recibirás el recibo del pago por correo electrónico, enviado por Stripe. Al pagar aceptaste que la vela se encendiera al momento y que, por ser contenido digital, no hay derecho de desistimiento. Si algo no está bien, escríbenos y lo resolvemos.</p>
   <p><a class="boton" id="verAltar" href="./#velas">Ver mi vela en el altar completo</a></p>
 </main>
 <script src="js/config.js?v=2"></script>

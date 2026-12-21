@@ -131,7 +131,7 @@
     const gs = gradas(T, W), cuenta = repartir(Math.min(items.length, gs.reduce((a, b) => a + b.cap, 0)), gs);
     const orden = items.map((it, i) => ({ it, i, h: V.alto(it.o, 1) })).sort((a, b) => b.h - a.h);
     const R = V.azar(cfg.semilla || 4), tmp = document.createElement("canvas"); tmp.width = x.canvas.width; tmp.height = x.canvas.height;
-    const tc = tmp.getContext("2d"), anclas = [];
+    const tc = tmp.getContext("2d"), anclas = [], atras = [];
     let k = 0;
     gs.forEach((gr, i) => {
       const yT = cY - (T - i) * th, w = cw * gr.w, yb = yT + dd * .55;
@@ -141,12 +141,23 @@
       for (let a = grupo.length - 1; a > 0; a--) { const b = Math.floor(R() * (a + 1)); [grupo[a], grupo[b]] = [grupo[b], grupo[a]]; }
       if (!grupo.length) return;
       tc.setTransform(1, 0, 0, 1, 0, 0); tc.clearRect(0, 0, tmp.width, tmp.height); tc.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const nuevas = [];
       const med = Math.min(w / 2 - Math.min(cw * .07, w / (grupo.length + 1)), (grupo.length - 1) * 92 * s / 2), x0 = cx - med, x1 = cx + med;
       grupo.forEach((p, j) => {
-        const t = grupo.length === 1 ? .5 : j / (grupo.length - 1), px = x0 + (x1 - x0) * t + (R() - .5) * cw * .01;
+        const t = grupo.length === 1 ? .5 : j / (grupo.length - 1);
+        let px = x0 + (x1 - x0) * t + (R() - .5) * cw * .01;
+        // Que una vela no quede justo delante de otra de la grada de atrás: se aparta un poco hacia el lado con sitio.
+        const sep = 38 * s * gr.sc, lim = w / 2 - 22 * s;
+        // Solo si la de delante es alta: una vela baja delante de una alta deja ver la llama de atrás.
+        for (const { x: q, h: hq } of atras) if (p.h > hq * .5 && Math.abs(px - q) < sep) {
+          const d = (px === q ? (q <= cx ? 1 : -1) : Math.sign(px - q));
+          px = Math.max(cx - lim, Math.min(cx + lim, q + d * sep));
+        }
+        nuevas.push({ x: px, h: p.h });
         const an = V.dibujar(tc, p.it.o, px, yb, s * gr.sc); an.d = p.it.d; an.apagada = p.it.o.apagada; an.mia = p.it.mia;
         anclas.push(an);
       });
+      atras.push(...nuevas);
       x.save(); x.beginPath(); x.rect(cx - w / 2, yb, w, cY + dd - yb); x.clip(); x.globalAlpha = .2; x.setTransform(1, 0, 0, -1, 0, 2 * yb * dpr); x.drawImage(tmp, 0, 0); x.restore();
       x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(tmp, 0, 0); x.restore();
     });

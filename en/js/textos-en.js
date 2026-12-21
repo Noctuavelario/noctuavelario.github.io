@@ -30,6 +30,7 @@ window.VELARIO_TXT = {
   },
   gracias: {
     sinPago: "We could not find the payment. If you have paid, write to us and we will check.", copiado: "Copied",
+    sinPagoTitulo: "This is how your candle will look", sinPagoBoton: "Light this candle",
     ya: "Your candle is now on the altar.", wa: u => "I lit a candle for you: " + u
   },
   compartir: {
