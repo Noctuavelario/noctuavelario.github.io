@@ -16,6 +16,14 @@ on:
         description: "Solo para una vela para siempre: eur o usd"
         required: false
         default: "eur"
+      factura:
+        description: "Factura PDF por pago, enviada con el recibo (0,4 % del importe, máx. 2 $): 1 = sí, 0 = no"
+        required: false
+        default: "0"
+      factura_pie:
+        description: "Pie de la factura: razón social, CIF y domicilio de la sociedad"
+        required: false
+        default: ""
       eterna_diseno:
         description: "Solo para una vela para siempre: diseño, p. ej. f-fina_c-blanco_t-g_d-dorado"
         required: false
@@ -37,6 +45,8 @@ jobs:
           ETERNA_IMPORTE: ${{ inputs.eterna_importe }}
           ETERNA_MONEDA: ${{ inputs.eterna_moneda }}
           ETERNA_DISENO: ${{ inputs.eterna_diseno }}
+          FACTURA: ${{ inputs.factura }}
+          FACTURA_PIE: ${{ inputs.factura_pie }}
         run: node scripts/crear-enlaces.mjs
       - name: Guardar los enlaces en la web
         if: ${{ inputs.eterna_importe == '' }}
