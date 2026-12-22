@@ -137,3 +137,5 @@ footer a{color:var(--suave);margin:0 8px}
   .recuerdo .pie{color:#8a7350;font-size:10pt;margin-top:16mm}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.invitar{margin:34px auto 0;max-width:520px;text-align:center}.invitar h2{font-size:1.5rem;margin:0 0 8px}.invitar p{color:var(--suave)}
