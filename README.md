@@ -1,6 +1,6 @@
 # Noctua Velario: cómo ponerlo en marcha
 
-Noctua Velario es una web estática con un altar de velas en vivo. Los pagos los cobra Stripe y una tarea automática de GitHub lee cada 10 minutos los pagos nuevos y enciende las velas en el altar. No hay servidor ni coste mensual.
+Noctua Velario es una web estática con un altar de velas en vivo. Los pagos los cobra Stripe y una tarea automática de GitHub lee los pagos nuevos (en la práctica, más o menos cada hora) y enciende las velas en el altar. No hay servidor ni coste mensual.
 
 **Tiempo total: unos 30 minutos.** Todo en modo prueba: no se cobra nada real hasta el paso 6.
 
@@ -37,11 +37,23 @@ Noctua Velario es una web estática con un altar de velas en vivo. Los pagos los
 
 1. Abre la web, diseña una vela en «Cuánto tiempo arderá» y pulsa «Encender». La primera vez cobra 1 €; después, la tarifa normal.
 2. Paga con la tarjeta de prueba `4242 4242 4242 4242`, cualquier fecha futura y cualquier CVC.
-3. Te lleva a la página de gracias. En unos 10 minutos la vela aparece en el altar con el diseño elegido. (Puedes forzarlo en **Actions > Sincronizar velas > Run workflow**).
+3. Te lleva a la página de gracias. Tú ves la vela al momento; para los demás aparece con su nombre cuando corre la sincronización, más o menos cada hora. (Puedes forzarlo en **Actions > Sincronizar velas > Run workflow**).
 
 ## 5. Rellenar los datos legales
 
 En `legal/aviso-legal.html`, `legal/condiciones.html` y `legal/privacidad.html` sustituye `[NOMBRE Y APELLIDOS]`, `[NIF]`, `[DIRECCIÓN…]`, `[CORREO DE CONTACTO]` y `[FECHA DE PUBLICACIÓN]`. La ley (LSSI, art. 10) obliga a mostrar estos datos del titular. Pon también el correo en `js/config.js`.
+
+## 5b. Mudar la web a Cloudflare Pages (antes de cobrar de verdad, 10 min, gratis)
+
+GitHub Pages [no permite usarlo para un negocio o una tienda en línea](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits). Cloudflare Pages lee este mismo repositorio, y además cada vela aparece en el altar de todos en menos de un minuto (`functions/data/velas.json.js` consulta Stripe en el momento).
+
+1. Crea una cuenta gratis en [dash.cloudflare.com/sign-up](https://dash.cloudflare.com/sign-up). No hace falta tarjeta.
+2. **Workers & Pages > Create > Pages > Connect to Git** y elige el repositorio `noctuavelario.github.io`.
+3. Nombre del proyecto: `noctua-velario` (la dirección será `https://noctua-velario.pages.dev` si está libre). Sin «build command»; en «output directory», `/`.
+4. En **Settings > Variables and Secrets** añade el secreto `STRIPE_SECRET_KEY` con una clave restringida de Stripe que solo tenga lectura de Checkout Sessions. No la pegues en ningún chat. Vuelve a desplegar.
+5. Avisa a Claude de la dirección nueva: cambia los enlaces de la web, la política de privacidad (Cloudflare en lugar de GitHub como alojamiento) y se vuelven a crear los enlaces de pago con esa dirección.
+
+La tarea de GitHub sigue como copia de seguridad: si Stripe no responde, la web enseña su última lista.
 
 ## 6. Pasar a cobro real (cuando decidas)
 
@@ -86,6 +98,8 @@ Está en `en/` (`https://noctuavelario.github.io/en/`), con precios en dólares 
 | `js/velas.js` | Datos de las velas, enlaces de pago con el diseño, velas propias |
 | `js/portada.js`, `js/pagina-*.js` | Lógica de cada página |
 | `fonts/` | Tipografías alojadas en la propia web (sin llamadas a Google) |
+| `scripts/logica-velas.mjs` | Convierte pagos de Stripe en velas (lo usan la tarea de GitHub y Cloudflare) |
+| `functions/data/velas.json.js` | Lista de velas al momento, solo en Cloudflare Pages |
 | `scripts/sincronizar.mjs` | Lee los pagos de Stripe y genera `data/velas.json` |
 | `scripts/crear-enlaces.mjs` | Crea productos y enlaces de pago en Stripe |
 | `.github/workflows/` | Tareas automáticas de GitHub |

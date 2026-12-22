@@ -37,7 +37,7 @@
   async function leer() { velas = ordenar((await D.activas()).filter(v => v.tipo !== "eterna" || v.id === id)); esc.rehacer({}); }
   await leer();
 
-  const url = new URL("vela.html?id=" + id, location.href).href;
+  const url = D.enlaceVela(velas.find(v => v.id === id) || { id });
   $("enlace").value = url;
   $("copiar").onclick = async () => { try { await navigator.clipboard.writeText(url); $("copiar").textContent = T.copiado; } catch (e) { $("enlace").select(); } };
   $("whatsapp").href = "https://wa.me/?text=" + encodeURIComponent(T.wa(url));

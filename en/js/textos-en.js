@@ -5,7 +5,7 @@ window.VELARIO_TXT = {
   siempre: "Forever", por: n => "For " + n, recuerdo: n => "In memory of " + n, sinNombre: "A lit candle", tuya: "Your candle",
   contador: n => n === 0 ? "No candles are burning right now. Yours can be the first." :
     (n === 1 ? "1 candle burning right now." : n + " candles burning right now.") + " Tap one to see who it burns for.",
-  pronto: "Coming soon", llegando: "Its name and message will appear in a few minutes.", comillas: m => "\u201C" + m + "\u201D", tocaOtraVez: "Tap again to open its page",
+  pronto: "Coming soon", llegando: "Its name and message will appear as soon as the payment is confirmed.", comillas: m => "\u201C" + m + "\u201D", tocaOtraVez: "Tap again to open its page",
   encender: p => "Light it for " + p, consultar: "Ask for price",
   asuntoEterna: "I would like a forever candle",
   cuerpoEterna: d => "Hello. I would like to light a forever candle.\n\nChosen design: " + d + "\n\nWhat would the price be?\n",
@@ -24,7 +24,7 @@ window.VELARIO_TXT = {
   },
   vela: {
     noAparece: "This candle does not appear yet",
-    noAparece2: "If it was just lit, it will take a few minutes. If its time is over, it has burned out.",
+    noAparece2: "If it was just lit, it may take a little while to show. If its time is over, it has burned out.",
     encendida: f => "lit on " + f, copiado: "Copied", heEncendido: "I lit a candle. ",
     recuerdoFecha: f => "Candle lit on " + f, enRecuerdo: "In memory"
   },
