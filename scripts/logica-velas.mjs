@@ -4,9 +4,11 @@
 // Importe (en céntimos) → [tipo, horas], por moneda. eur = web en español; usd = web en inglés (en/).
 // 100 = primera vela (de un día). La vela para siempre no tiene precio fijo: cualquier importe desde ETERNA_DESDE.
 const TIPOS = {
-  eur: { 100: ["dia", 24], 200: ["dia", 24], 500: ["semana", 168], 900: ["memorial", 720] },
-  usd: { 100: ["dia", 24], 300: ["dia", 24], 700: ["semana", 168], 1200: ["memorial", 720] }
+  eur: { 100: ["dia", 24], 200: ["dia", 24], 500: ["semana", 168], 900: ["memorial", 720], 2400: ["anual", 8760] },
+  usd: { 100: ["dia", 24], 300: ["dia", 24], 700: ["semana", 168], 1200: ["memorial", 720], 2900: ["anual", 8760] }
 };
+// Lo normal es leer el tipo de los metadatos del enlace de pago; el importe solo se usa si faltan.
+const HORAS = { primera: ["dia", 24], dia: ["dia", 24], semana: ["semana", 168], memorial: ["memorial", 720], anual: ["anual", 8760], eterna: ["eterna", 876000] };
 const ETERNA_DESDE = { eur: 1500, usd: 1900 };
 // Diseño que eligió el cliente: viaja a Stripe en client_reference_id, p. ej. f-pilar_c-burdeos_t-g_d-nombre_a-floristeria-luz
 const DISENO = /^f-(pilar|vaso|fina)_c-(marfil|blanco|rojo|burdeos|rosa|lavanda|azul|celeste|salvia|miel|negro)_t-(p|m|g)_d-(no|lazo|dorado|ramita|nombre)(?:_a-[A-Za-z0-9_-]{1,40})?$/;
@@ -41,7 +43,8 @@ export async function aVela(sesion, ocultas) {
   // "no_payment_required" = vela regalada con un código de descuento del 100 % (aliados, sorteos).
   if (sesion.status !== "complete" || !["paid", "no_payment_required"].includes(sesion.payment_status)) return null;
   const moneda = (sesion.currency || "eur").toLowerCase(), importe = sesion.amount_subtotal ?? sesion.amount_total;
-  const tipo = (TIPOS[moneda] || {})[importe] || (importe >= (ETERNA_DESDE[moneda] || Infinity) ? ["eterna", 876000] : null);
+  const dicho = sesion.metadata?.tipo;
+  const tipo = (Object.hasOwn(HORAS, dicho || "") ? HORAS[dicho] : null) || (TIPOS[moneda] || {})[importe] || (importe >= (ETERNA_DESDE[moneda] || Infinity) ? ["eterna", 876000] : null);
   if (!tipo) return null;
   const id = await idPublico(sesion.id);
   if (ocultas.has(id)) return null;
@@ -80,10 +83,10 @@ export async function sesionesDeStripe(clave) {
 
 export const leerOcultas = texto => new Set((texto || "").split(/\s+/).filter(Boolean));
 
-// Lista final de velas: las de Stripe más las "para siempre" ya publicadas, aunque su pago sea más antiguo que la búsqueda.
+// Lista final de velas: las de Stripe más las de un año y "para siempre" ya publicadas, aunque su pago sea más antiguo que la búsqueda.
 export async function componer(sesiones, previas, ocultas, ahora = Date.now()) {
   const nuevas = (await Promise.all(sesiones.map(s => aVela(s, ocultas)))).filter(v => v && v.fin + GUARDAR_TRAS_FIN > ahora);
   const ids = new Set(nuevas.map(v => v.id));
-  const eternas = previas.filter(v => v.tipo === "eterna" && !ids.has(v.id) && !ocultas.has(v.id));
-  return [...nuevas, ...eternas].sort((a, b) => b.inicio - a.inicio);
+  const largas = previas.filter(v => ["anual", "eterna"].includes(v.tipo) && v.fin + GUARDAR_TRAS_FIN > ahora && !ids.has(v.id) && !ocultas.has(v.id));
+  return [...nuevas, ...largas].sort((a, b) => b.inicio - a.inicio);
 }

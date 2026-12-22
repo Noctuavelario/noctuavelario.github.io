@@ -25,6 +25,7 @@
     dia: { forma: "pilar", color: "marfil", tam: "m", adorno: "no" },
     semana: { forma: "vaso", color: "miel", tam: "m", adorno: "lazo" },
     memorial: { forma: "pilar", color: "burdeos", tam: "g", adorno: "nombre" },
+    anual: { forma: "pilar", color: "marfil", tam: "g", adorno: "dorado" },
     eterna: { forma: "fina", color: "blanco", tam: "g", adorno: "dorado" }
   };
 
@@ -119,7 +120,7 @@
   function deEnlace(id, codigo) {
     const [tipo, min, forma, color, tam, adorno] = String(codigo || "").split(".");
     const inicio = parseInt(min, 36) * 60000, pasado = Date.now() - inicio;
-    if (!/^[0-9a-f]{12}$/.test(id || "") || !["dia", "semana", "memorial"].includes(tipo) || !(pasado > -600000 && pasado < 6 * 3600000)) return null;
+    if (!/^[0-9a-f]{12}$/.test(id || "") || !["dia", "semana", "memorial", "anual"].includes(tipo) || !(pasado > -600000 && pasado < 6 * 3600000)) return null;
     return Object.assign({ id, tipo, inicio, fin: inicio + TIPOS[tipo].horas * 3600000, pendiente: true }, limpiarDiseno({ forma, color, tam, adorno }, tipo));
   }
 

@@ -26,7 +26,7 @@ window.VELARIO_TXT = {
     noAparece: "This candle does not appear yet",
     noAparece2: "If it was just lit, it may take a little while to show. If its time is over, it has burned out.",
     encendida: f => "lit on " + f, copiado: "Copied", heEncendido: "I lit a candle. ",
-    recuerdoFecha: f => "Candle lit on " + f, enRecuerdo: "In memory"
+    recuerdoFecha: f => "Candle lit on " + f, enRecuerdo: "In memory", pieAnual: "Noctua Velario · a candle lit for a whole year"
   },
   gracias: {
     sinPago: "We could not find the payment. If you have paid, write to us and we will check.", copiado: "Copied",
@@ -41,6 +41,7 @@ window.VELARIO_TIPOS = {
   dia:      { nombre: "One day",   precio: "$3",  horas: 24,     importe: 300 },
   semana:   { nombre: "One week",  precio: "$7",  horas: 168,    importe: 700 },
   memorial: { nombre: "One month", precio: "$12", horas: 720,    importe: 1200 },
-  eterna:   { nombre: "Forever",   precio: "Ask for price", horas: 876000, importe: 1900 }
+  anual:    { nombre: "One year",  precio: "$29", horas: 8760,   importe: 2900 },
+  eterna:   { nombre: "Forever",   precio: "Ask for price", horas: 876000, importe: 5900 }
 };
 window.VELARIO_PRIMERA = { precio: "$1", importe: 100 };

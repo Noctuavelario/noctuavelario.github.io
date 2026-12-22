@@ -1,9 +1,9 @@
 // Crea en Stripe los productos y sus enlaces de pago (Payment Links) y los escribe en js/config.js:
-// 4 en euros (web en español) y 4 en dólares (web en inglés): primera vela, un día, una semana y un mes.
+// 5 en euros (web en español) y 5 en dólares (web en inglés): primera vela, un día, una semana, un mes y un año.
 // Se ejecuta una sola vez desde GitHub > Actions > "Crear enlaces de pago".
 // Necesita STRIPE_SECRET_KEY y SITIO (p. ej. https://usuario.github.io/velario).
 //
-// Vela para siempre (precio a consultar): con ETERNA_IMPORTE (en céntimos, mínimo 1500 € / 1900 $),
+// Vela para siempre (precio a consultar): con ETERNA_IMPORTE (en céntimos, mínimo 4900 / 5900, es decir, 49 € / 59 $),
 // ETERNA_MONEDA (eur o usd) y, si se quiere, ETERNA_DISENO (p. ej. f-fina_c-blanco_t-g_d-dorado),
 // el script crea solo un enlace de pago para esa vela y lo muestra en el registro. No toca js/config.js.
 //
@@ -28,7 +28,8 @@ const JUEGOS = [
       { tipo: "primera", nombre: "Tu primera vela (un día) · " + MARCA, importe: 100 },
       { tipo: "dia", nombre: "Vela de un día · " + MARCA, importe: 200 },
       { tipo: "semana", nombre: "Vela de una semana · " + MARCA, importe: 500 },
-      { tipo: "memorial", nombre: "Vela de un mes · " + MARCA, importe: 900 }
+      { tipo: "memorial", nombre: "Vela de un mes · " + MARCA, importe: 900 },
+      { tipo: "anual", nombre: "Vela de un año, con recuerdo imprimible · " + MARCA, importe: 2400 }
     ],
     eterna: "Vela para siempre, con recuerdo imprimible · " + MARCA,
     txt: {
@@ -50,7 +51,8 @@ const JUEGOS = [
       { tipo: "primera", nombre: "Your first candle (one day) · " + MARCA, importe: 100 },
       { tipo: "dia", nombre: "One-day candle · " + MARCA, importe: 300 },
       { tipo: "semana", nombre: "One-week candle · " + MARCA, importe: 700 },
-      { tipo: "memorial", nombre: "One-month candle · " + MARCA, importe: 1200 }
+      { tipo: "memorial", nombre: "One-month candle · " + MARCA, importe: 1200 },
+      { tipo: "anual", nombre: "One-year candle with printable keepsake · " + MARCA, importe: 2900 }
     ],
     eterna: "Forever candle with printable keepsake · " + MARCA,
     txt: {
@@ -137,7 +139,7 @@ async function crearEnlace(j, v) {
 if (process.env.ETERNA_IMPORTE) {
   const moneda = (process.env.ETERNA_MONEDA || "eur").toLowerCase(), importe = parseInt(process.env.ETERNA_IMPORTE, 10);
   const j = JUEGOS.find(x => x.moneda === moneda);
-  const minimo = moneda === "usd" ? 1900 : 1500;
+  const minimo = moneda === "usd" ? 5900 : 4900;
   if (!j || !(importe >= minimo)) { console.error("ETERNA_MONEDA debe ser eur o usd y ETERNA_IMPORTE al menos " + minimo + " céntimos"); process.exit(1); }
   let url = await crearEnlace(j, { tipo: "eterna", nombre: j.eterna, importe });
   const diseno = process.env.ETERNA_DISENO || "";

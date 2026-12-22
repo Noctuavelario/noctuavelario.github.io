@@ -87,7 +87,7 @@ function comprobar() {
 
   const enlaces = cfg.match(/https:\/\/buy\.stripe\.com\/[^"]+/g) || [];
   const prueba = enlaces.filter((u) => u.includes("/test_"));
-  punto(enlaces.length === 8 && !prueba.length, "8 enlaces de pago en modo real",
+  punto(enlaces.length === 10 && !prueba.length, "10 enlaces de pago en modo real",
     "hay " + enlaces.length + " enlaces y " + prueba.length + " son de prueba: Actions > Crear enlaces de pago con la clave rk_live_");
 
   const enGithub = [...PAGINAS, ...LEGALES.es, ...LEGALES.en].filter((f) => /[a-z0-9-]+\.github\.io/i.test(leer(f)));

@@ -31,7 +31,7 @@ Noctua Velario es una web estática con un altar de velas en vivo. Los pagos los
 
 1. Pestaña **Actions > Crear enlaces de pago > Run workflow**.
 2. Escribe la dirección de la web (`https://noctuavelario.github.io`) y pulsa Run.
-3. Al terminar, el botón «Encender» del diseñador ya lleva a Stripe: primera vela 1 €, un día 2 €, una semana 5 € y un mes 9 €. También se crean los 4 de la versión en inglés (`en/`: 1, 3, 7 y 12 $). La vela para siempre no tiene enlace fijo: ver «Vela para siempre» más abajo.
+3. Al terminar, el botón «Encender» del diseñador ya lleva a Stripe: primera vela 1 €, un día 2 €, una semana 5 €, un mes 9 € y un año 24 €. También se crean los 5 de la versión en inglés (`en/`: 1, 3, 7, 12 y 29 $). La vela de un año no se enseña en la web hasta que existe su enlace. La vela para siempre no tiene enlace fijo: ver «Vela para siempre» más abajo.
 
 ## 4. Probar una compra (3 min)
 
@@ -69,7 +69,7 @@ Los enlaces de pago admiten códigos de descuento. En Stripe: **Productos > Cupo
 ## Vela para siempre (precio a consultar)
 
 1. El cliente pulsa «Consultar precio» y te llega un correo con el diseño elegido (por ejemplo `f-fina_c-blanco_t-g_d-dorado`).
-2. Le respondes con el precio (mínimo 15 € o 19 $).
+2. Le respondes con el precio (mínimo 49 € o 59 $).
 3. **Actions > Crear enlaces de pago > Run workflow** con la dirección de la web, `eterna_importe` en céntimos (3000 = 30 €), `eterna_moneda` (eur o usd) y `eterna_diseno` con el diseño del correo.
 4. En el registro de la tarea aparece el enlace de pago. Se lo envías al cliente. Al pagar, su vela aparece en «Las que nunca se apagan».
 

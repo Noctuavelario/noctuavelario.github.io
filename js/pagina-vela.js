@@ -5,7 +5,7 @@
     noAparece: "Esta vela todavía no aparece",
     noAparece2: "Si se acaba de encender, puede tardar un rato en salir. Si ya pasó su tiempo, se ha consumido.",
     encendida: f => "encendida el " + f, copiado: "Copiado", heEncendido: "He encendido una vela. ",
-    recuerdoFecha: f => "Vela encendida el " + f, enRecuerdo: "En recuerdo"
+    recuerdoFecha: f => "Vela encendida el " + f, enRecuerdo: "En recuerdo", pieAnual: "Noctua Velario · una vela encendida durante un año"
   }, D.T.vela || {});
   const $ = id => document.getElementById(id);
   const id = new URLSearchParams(location.search).get("id") || location.hash.slice(1);
@@ -35,14 +35,16 @@
     const mirar = setInterval(async () => { if ((await D.todas()).some(x => x.id === id && !x.pendiente)) { clearInterval(mirar); location.reload(); } }, 30000);
   }
   $("mia").hidden = !D.esMia(v.id);
-  const pinta = () => { $("tiempo").textContent = (D.TIPOS[v.tipo] ? D.TIPOS[v.tipo].nombre + " · " : "") + T.encendida(fecha({ day: "numeric", month: "long", year: v.tipo === "eterna" ? "numeric" : undefined })) + (v.tipo === "eterna" ? "" : " · " + D.restante(v.fin - Date.now())); };
+  const pinta = () => { $("tiempo").textContent = (D.TIPOS[v.tipo] ? D.TIPOS[v.tipo].nombre + " · " : "") + T.encendida(fecha({ day: "numeric", month: "long", year: v.tipo === "eterna" || v.tipo === "anual" ? "numeric" : undefined })) + (v.tipo === "eterna" ? "" : " · " + D.restante(v.fin - Date.now())); };
   pinta(); setInterval(pinta, 60000);
   const enlace = () => v.id === "ejemplo" ? location.href : D.enlaceVela(v);
   $("acciones").hidden = false;
   $("historia").onclick = e => VelarioCompartir.compartir(v, e.target);
   $("wa").href = "https://wa.me/?text=" + encodeURIComponent((v.para ? D.titulo(v) + ". " : T.heEncendido) + enlace());
   $("copiar").onclick = async e => { try { await navigator.clipboard.writeText(enlace()); e.target.textContent = T.copiado; } catch (err) {} };
-  if (v.tipo === "eterna") {
+  // La vela de un año y la vela para siempre tienen un recuerdo para imprimir.
+  if (v.tipo === "eterna" || v.tipo === "anual") {
+    if (v.tipo === "anual") document.querySelector("#recuerdo .pie").textContent = T.pieAnual;
     const b = $("imprimir"); b.hidden = false;
     b.onclick = () => { const c = $("escena").querySelector("canvas"); try { $("r-img").src = c.toDataURL("image/jpeg", .9); } catch (e) {} setTimeout(() => window.print(), 100); };
     $("r-titulo").textContent = v.para ? D.titulo(v) : T.enRecuerdo;

@@ -1,6 +1,6 @@
 name: Crear enlaces de pago
 # Se lanza a mano (Actions > Crear enlaces de pago > Run workflow).
-# Sin "eterna_importe": crea los 8 enlaces normales una sola vez y los guarda en js/config.js.
+# Sin "eterna_importe": crea los 10 enlaces normales una sola vez y los guarda en js/config.js.
 # Con "eterna_importe": crea solo el enlace de una vela para siempre con ese precio y lo muestra en el registro.
 on:
   workflow_dispatch:
