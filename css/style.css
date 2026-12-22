@@ -72,9 +72,11 @@ header.barra{max-width:1240px;margin:0 auto;padding:16px 18px;display:flex;align
 
 /* Diseñador */
 .probador{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
-@media(max-width:820px){.probador{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:820px){.probador{display:block}}
 .probador .escena{border-radius:20px;overflow:hidden;position:sticky;top:12px}
-@media(max-width:820px){.probador .escena{position:relative;top:0}}
+/* En el móvil la vela se queda arriba mientras se elige, para ver cada cambio. En pantallas muy bajas (apaisado) no. */
+@media(max-width:820px){.probador .escena{position:relative;top:0;margin-bottom:22px}}
+@media(max-width:820px) and (min-height:560px){.probador .escena{position:sticky;top:8px;z-index:5;box-shadow:0 0 0 10px #050403,0 22px 24px 4px rgba(5,4,3,.85)}}
 .controles{display:grid;gap:18px}
 .controles h3{font-size:21px;margin-bottom:8px}
 .opciones{display:flex;flex-wrap:wrap;gap:8px}

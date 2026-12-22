@@ -110,7 +110,8 @@
   }
   function disenador() {
     probador = new E.Escena($("probador"), {
-      alto: w => w < 560 ? Math.round(w * 1.05) : Math.min(560, Math.round(w * .82)),
+      // En el móvil la escena es más baja: se queda fija arriba mientras se elige el diseño.
+      alto: w => innerWidth <= 820 ? Math.min(300, Math.round(w * .66)) : Math.min(560, Math.round(w * .82)),
       pintar: (x, w, h, dpr) => E.pintarCerca(x, w, h, dpr, opcionesPrueba(), null)
     });
     document.querySelector(".controles").addEventListener("click", ev => {
