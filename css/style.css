@@ -87,6 +87,8 @@ header.barra{max-width:1240px;margin:0 auto;padding:16px 18px;display:flex;align
 .controles input[type=text]{width:100%;max-width:320px;min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--borde);background:#17110d;color:var(--texto)}
 .duraciones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .duraciones button{text-align:left;padding:12px 14px;border-radius:14px;border:1px solid var(--borde);background:#17110d;color:var(--texto);cursor:pointer}
+.duraciones button[hidden]{display:none}
+.duraciones button[data-v=anual]:not([hidden])+button[data-v=eterna]{grid-column:1/-1}
 .duraciones button b{display:block;font-family:"Cormorant Garamond",serif;font-size:22px;font-weight:600}
 .duraciones button span{display:block;color:var(--oro2);font-family:"Cormorant Garamond",serif;font-size:24px;font-variant-numeric:lining-nums;line-height:1.1}
 .duraciones button small{display:block;color:var(--suave);font-size:13px;line-height:1.35;margin-top:4px}
@@ -137,3 +139,5 @@ footer a{color:var(--suave);margin:0 8px}
   .recuerdo .pie{color:#8a7350;font-size:10pt;margin-top:16mm}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.invitar{margin:34px auto 0;max-width:520px;text-align:center}.invitar h2{font-size:1.5rem;margin:0 0 8px}.invitar p{color:var(--suave)}

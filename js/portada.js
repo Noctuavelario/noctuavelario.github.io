@@ -95,6 +95,8 @@
     $("optAdorno").replaceChildren(...D.ADORNOS.map(v => boton("adorno", v, T.adornos[v])));
     $("cajaPrueba").hidden = est.adorno !== "nombre";
     document.querySelectorAll("#duraciones [data-v]").forEach(b => b.setAttribute("aria-pressed", est.tipo === b.dataset.v));
+    // La vela de un año solo se ofrece cuando ya existe su enlace de pago.
+    const ba = document.querySelector('#duraciones [data-v="anual"]'); if (ba) ba.hidden = !window.VELARIO[D.T.enlaces]?.anual;
     const pd = $("precio-dia"); if (pd) pd.textContent = D.TIPOS.dia.precio;
     const np = $("notaPrimera"); np.hidden = !D.conPrimera("dia"); np.textContent = T.primera(window.VELARIO_PRIMERA.precio);
     const pagar = $("pagar"), nota = $("notaPago");
