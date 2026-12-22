@@ -3,6 +3,7 @@
   const D = window.Velario, E = window.VelarioEscena;
   const T = Object.assign({
     sinPago: "No encontramos el pago. Si has pagado, escríbenos y lo revisamos.", copiado: "Copiado",
+    sinPagoTitulo: "Así será tu vela", sinPagoBoton: "Encender esta vela",
     ya: "Tu vela ya está en el altar.", wa: u => "He encendido una vela por ti: " + u
   }, D.T.gracias || {});
   const $ = id => document.getElementById(id);
@@ -12,7 +13,10 @@
     // Sin pago: solo se enseña el diseño elegido.
     const v = Object.assign({ id: "nueva", tipo: p.tipo, frac: 1 }, p.d);
     new E.Escena($("escena"), { alto: w => w < 560 ? Math.round(w * 1.05) : 520, pintar: (x, w, h, dpr) => E.pintarCerca(x, w, h, dpr, D.opciones(v), v) });
-    $("estado").textContent = T.sinPago; return;
+    $("estado").textContent = T.sinPago; $("titulo").textContent = T.sinPagoTitulo;
+    $("cajaEnlace").hidden = true; $("avisoPago").hidden = true;
+    const va = $("verAltar"); if (va) { va.textContent = T.sinPagoBoton; va.href = "./#encender"; }
+    return;
   }
   const id = await D.idDeSesion(s);
   D.marcarComprada(id);
@@ -33,7 +37,7 @@
   async function leer() { velas = ordenar((await D.activas()).filter(v => v.tipo !== "eterna" || v.id === id)); esc.rehacer({}); }
   await leer();
 
-  const url = new URL("vela.html?id=" + id, location.href).href;
+  const url = D.enlaceVela(velas.find(v => v.id === id) || { id });
   $("enlace").value = url;
   $("copiar").onclick = async () => { try { await navigator.clipboard.writeText(url); $("copiar").textContent = T.copiado; } catch (e) { $("enlace").select(); } };
   $("whatsapp").href = "https://wa.me/?text=" + encodeURIComponent(T.wa(url));

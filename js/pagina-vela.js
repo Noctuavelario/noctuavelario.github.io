@@ -3,13 +3,13 @@
   const D = window.Velario, E = window.VelarioEscena;
   const T = Object.assign({
     noAparece: "Esta vela todavía no aparece",
-    noAparece2: "Si se acaba de encender, tardará unos minutos. Si ya pasó su tiempo, se ha consumido.",
+    noAparece2: "Si se acaba de encender, puede tardar un rato en salir. Si ya pasó su tiempo, se ha consumido.",
     encendida: f => "encendida el " + f, copiado: "Copiado", heEncendido: "He encendido una vela. ",
     recuerdoFecha: f => "Vela encendida el " + f, enRecuerdo: "En recuerdo"
   }, D.T.vela || {});
   const $ = id => document.getElementById(id);
   const id = new URLSearchParams(location.search).get("id") || location.hash.slice(1);
-  let v = (await D.todas()).find(x => x.id === id);
+  let v = (await D.todas()).find(x => x.id === id) || D.deEnlace(id, new URLSearchParams(location.search).get("v"));
   // Página de ejemplo para enseñar a aliados y familias (vela.html?id=ejemplo). No sale en el altar.
   if (!v && id === "ejemplo") {
     const ini = Date.now() - 3 * 86400000;
@@ -29,14 +29,19 @@
   $("titulo").textContent = D.titulo(v);
   document.title = D.titulo(v) + " · " + window.VELARIO.marca;
   if (v.mensaje) $("mensaje").textContent = D.T.comillas(v.mensaje);
-  if (v.pendiente) $("mensaje").textContent = D.T.llegando;
+  if (v.pendiente) {
+    $("mensaje").textContent = D.T.llegando;
+    // En cuanto llega de Stripe, la página se recarga con el nombre y el mensaje.
+    const mirar = setInterval(async () => { if ((await D.todas()).some(x => x.id === id && !x.pendiente)) { clearInterval(mirar); location.reload(); } }, 30000);
+  }
   $("mia").hidden = !D.esMia(v.id);
   const pinta = () => { $("tiempo").textContent = (D.TIPOS[v.tipo] ? D.TIPOS[v.tipo].nombre + " · " : "") + T.encendida(fecha({ day: "numeric", month: "long", year: v.tipo === "eterna" ? "numeric" : undefined })) + (v.tipo === "eterna" ? "" : " · " + D.restante(v.fin - Date.now())); };
   pinta(); setInterval(pinta, 60000);
+  const enlace = () => v.id === "ejemplo" ? location.href : D.enlaceVela(v);
   $("acciones").hidden = false;
   $("historia").onclick = e => VelarioCompartir.compartir(v, e.target);
-  $("wa").href = "https://wa.me/?text=" + encodeURIComponent((v.para ? D.titulo(v) + ". " : T.heEncendido) + location.href);
-  $("copiar").onclick = async e => { try { await navigator.clipboard.writeText(location.href); e.target.textContent = T.copiado; } catch (err) {} };
+  $("wa").href = "https://wa.me/?text=" + encodeURIComponent((v.para ? D.titulo(v) + ". " : T.heEncendido) + enlace());
+  $("copiar").onclick = async e => { try { await navigator.clipboard.writeText(enlace()); e.target.textContent = T.copiado; } catch (err) {} };
   if (v.tipo === "eterna") {
     const b = $("imprimir"); b.hidden = false;
     b.onclick = () => { const c = $("escena").querySelector("canvas"); try { $("r-img").src = c.toDataURL("image/jpeg", .9); } catch (e) {} setTimeout(() => window.print(), 100); };
