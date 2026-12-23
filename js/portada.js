@@ -95,6 +95,8 @@
     $("optAdorno").replaceChildren(...D.ADORNOS.map(v => boton("adorno", v, T.adornos[v])));
     $("cajaPrueba").hidden = est.adorno !== "nombre";
     document.querySelectorAll("#duraciones [data-v]").forEach(b => b.setAttribute("aria-pressed", est.tipo === b.dataset.v));
+    // La vela de un año solo se ofrece cuando ya existe su enlace de pago.
+    const ba = document.querySelector('#duraciones [data-v="anual"]'); if (ba) ba.hidden = !window.VELARIO[D.T.enlaces]?.anual;
     const pd = $("precio-dia"); if (pd) pd.textContent = D.TIPOS.dia.precio;
     const np = $("notaPrimera"); np.hidden = !D.conPrimera("dia"); np.textContent = T.primera(window.VELARIO_PRIMERA.precio);
     const pagar = $("pagar"), nota = $("notaPago");
@@ -108,7 +110,8 @@
   }
   function disenador() {
     probador = new E.Escena($("probador"), {
-      alto: w => w < 560 ? Math.round(w * 1.05) : Math.min(560, Math.round(w * .82)),
+      // En el móvil la escena es más baja: se queda fija arriba mientras se elige el diseño.
+      alto: w => innerWidth <= 820 ? Math.min(300, Math.round(w * .66)) : Math.min(560, Math.round(w * .82)),
       pintar: (x, w, h, dpr) => E.pintarCerca(x, w, h, dpr, opcionesPrueba(), null)
     });
     document.querySelector(".controles").addEventListener("click", ev => {
