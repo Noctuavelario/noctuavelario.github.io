@@ -131,7 +131,8 @@
     const gs = gradas(T, W), cuenta = repartir(Math.min(items.length, gs.reduce((a, b) => a + b.cap, 0)), gs);
     const orden = items.map((it, i) => ({ it, i, h: V.alto(it.o, 1) })).sort((a, b) => b.h - a.h);
     const R = V.azar(cfg.semilla || 4), tmp = document.createElement("canvas"); tmp.width = x.canvas.width; tmp.height = x.canvas.height;
-    const tc = tmp.getContext("2d"), anclas = [], atras = [];
+    const sil = document.createElement("canvas"); sil.width = tmp.width; sil.height = tmp.height;
+    const tc = tmp.getContext("2d"), sc = sil.getContext("2d"), anclas = [], atras = [];
     let k = 0;
     gs.forEach((gr, i) => {
       const yT = cY - (T - i) * th, w = cw * gr.w, yb = yT + dd * .55;
@@ -160,15 +161,16 @@
       atras.push(...nuevas);
       x.save(); x.beginPath(); x.rect(cx - w / 2, yb, w, cY + dd - yb); x.clip(); x.globalAlpha = .2; x.setTransform(1, 0, 0, -1, 0, 2 * yb * dpr); x.drawImage(tmp, 0, 0); x.restore();
       x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(tmp, 0, 0); x.restore();
+      sc.drawImage(tmp, 0, 0);
     });
     const vivas = anclas.filter(a => !a.apagada);
     // Con muchas velas, cada una aporta menos luz para que el conjunto no se queme.
     const dens = Math.min(1, Math.sqrt(10 / Math.max(1, vivas.length)));
-    vivas.forEach(a => V.luzFija(x, a, (a.mia ? 300 : 230) * a.k, (a.mia ? .12 : .07) * (a.mia ? 1 : dens)));
-    if (vivas.length) {
-      x.save(); x.globalCompositeOperation = "screen"; const am = x.createRadialGradient(cx, cY - th * 2, 0, cx, cY - th * 2, W * .55);
-      am.addColorStop(0, "rgba(255,175,105," + Math.min(.16, .06 + vivas.length * .006).toFixed(3) + ")"); am.addColorStop(1, "rgba(255,175,105,0)"); x.fillStyle = am; x.fillRect(0, 0, W, H); x.restore();
-    }
+    if (vivas.length) sumarLuz(x, dpr, sil, c => {
+      vivas.forEach(a => V.luzFija(c, a, (a.mia ? 300 : 230) * a.k, (a.mia ? .12 : .07) * (a.mia ? 1 : dens)));
+      c.globalCompositeOperation = "screen"; const am = c.createRadialGradient(cx, cY - th * 2, 0, cx, cY - th * 2, W * .55);
+      am.addColorStop(0, "rgba(255,175,105," + Math.min(.16, .06 + vivas.length * .006).toFixed(3) + ")"); am.addColorStop(1, "rgba(255,175,105,0)"); c.fillStyle = am; c.fillRect(0, 0, W, H);
+    });
     vineta(x, W, H, .3);
     if (cfg.fundido !== false) {
       const ar = .22, ab = .2, la = W >= 700 ? .1 : .05; fundir(x, W, H, ar, ab, la);
@@ -176,6 +178,14 @@
     }
     vivas.cielo = ci;
     return vivas;
+  }
+
+  // Suma la luz ambiente a la escena sin lavar el color de las velas: sobre su silueta (sil) solo cae una cuarta parte.
+  function sumarLuz(x, dpr, sil, pintar) {
+    const l = document.createElement("canvas"); l.width = x.canvas.width; l.height = x.canvas.height;
+    const c = l.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); pintar(c);
+    c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = "destination-out"; c.globalAlpha = .75; c.drawImage(sil, 0, 0);
+    x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = "lighter"; x.drawImage(l, 0, 0); x.restore();
   }
 
   function pintarCerca(x, W, H, dpr, o, d, maxS) {
@@ -195,9 +205,11 @@
     x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(tmp, 0, 0); x.restore();
     a.d = d || null; a.reflejo = baseY; a.apagada = o.apagada;
     if (!o.apagada) {
-      V.luzFija(x, a, 260 * a.k, .06);
-      x.save(); x.globalCompositeOperation = "screen"; const am = x.createRadialGradient(W / 2, baseY - 60 * s, 0, W / 2, baseY - 60 * s, W * .7);
-      am.addColorStop(0, "rgba(255,175,105,.16)"); am.addColorStop(1, "rgba(255,175,105,0)"); x.fillStyle = am; x.fillRect(0, 0, W, H); x.restore();
+      sumarLuz(x, dpr, tmp, c => {
+        V.luzFija(c, a, 260 * a.k, .06);
+        c.globalCompositeOperation = "screen"; const am = c.createRadialGradient(W / 2, baseY - 60 * s, 0, W / 2, baseY - 60 * s, W * .7);
+        am.addColorStop(0, "rgba(255,175,105,.16)"); am.addColorStop(1, "rgba(255,175,105,0)"); c.fillStyle = am; c.fillRect(0, 0, W, H);
+      });
     }
     vineta(x, W, H, .45);
     const r = o.apagada ? [] : [a]; r.cielo = ci; return r;
