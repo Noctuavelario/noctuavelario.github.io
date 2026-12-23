@@ -33,6 +33,7 @@ window.VELARIO_TXT = {
     sinPagoTitulo: "This is how your candle will look", sinPagoBoton: "Light this candle",
     ya: "Your candle is now on the altar.", wa: u => "I lit a candle for you: " + u
   },
+  ayuda: { copiar: "Copy", copiado: "Copied", noCopiado: "Could not copy", enviar: "Send on WhatsApp", compartir: "Send" },
   compartir: {
     comillas: m => "\u201C" + m + "\u201D", texto: "I lit a candle: ", descargada: "Image downloaded", porTi: "I lit a candle for you"
   }
