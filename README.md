@@ -107,3 +107,7 @@ Está en `en/` (`https://noctuavelario.github.io/en/`), con precios en dólares 
 ## Aliados (enlaces con código)
 
 Añade `?a=codigo` a la dirección de la web (`noctuavelario.github.io/?a=tanatorio-perez`). La web guarda el código 30 días y lo envía a Stripe dentro de `client_reference_id`, al final del diseño: `f-pilar_c-burdeos_t-g_d-nombre_a-tanatorio-perez` (forma, color, tamaño, adorno y aliado). Se ve en el detalle de cada pago; para contar las ventas de un aliado, busca en Stripe los pagos cuyo `client_reference_id` termina en `_a-tanatorio-perez`. Página para enseñar a los aliados: `aliados.html`. Vela de ejemplo: `vela.html?id=ejemplo` (no sale en el altar).
+
+## Páginas de ayuda (`ayuda/`)
+
+Tres páginas con mensajes para copiar e ideas (duelo, aniversario y exámenes) y una portada que las reúne, para que lleguen visitas gratis desde Google y Pinterest. Cada mensaje es un `<li>` dentro de `<ul class="frases">`; los botones de copiar y WhatsApp los pone `js/pagina-ayuda.js`. Al añadir una página, ponla también en `ayuda/index.html` y en `sitemap.xml`. Si cambia la dirección de la web (Cloudflare), hay que cambiarla en `sitemap.xml`, `robots.txt` y las etiquetas `canonical` y `og:` de `ayuda/`.
