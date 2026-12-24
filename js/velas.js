@@ -10,7 +10,7 @@
     por: n => "Por " + n, recuerdo: n => /^el\s/i.test(n) ? "En recuerdo del " + n.slice(3) : "En recuerdo de " + n, sinNombre: "Una vela encendida", tuya: "Tu vela",
     contador: n => n === 0 ? "Ahora mismo no hay velas encendidas. La tuya puede ser la primera." :
       (n === 1 ? "1 vela encendida ahora mismo." : n + " velas encendidas ahora mismo.") + " Toca una para ver por quién arde.",
-    pronto: "Muy pronto", llegando: "Su nombre y su mensaje aparecerán en unos minutos.", comillas: m => "«" + m + "»", tocaOtraVez: "Toca otra vez para abrir su página",
+    pronto: "Muy pronto", llegando: "Su nombre y su mensaje aparecerán en cuanto se confirme el pago.", comillas: m => "«" + m + "»", tocaOtraVez: "Toca otra vez para abrir su página",
     encender: p => "Encender por " + p, consultar: "Consultar precio",
     asuntoEterna: "Quiero una vela para siempre",
     cuerpoEterna: d => "Hola. Me gustaría encender una vela para siempre.\n\nDiseño elegido: " + d + "\n\n¿Cuál sería el precio?\n"
@@ -25,6 +25,7 @@
     dia: { forma: "pilar", color: "marfil", tam: "m", adorno: "no" },
     semana: { forma: "vaso", color: "miel", tam: "m", adorno: "lazo" },
     memorial: { forma: "pilar", color: "burdeos", tam: "g", adorno: "nombre" },
+    anual: { forma: "pilar", color: "marfil", tam: "g", adorno: "dorado" },
     eterna: { forma: "fina", color: "blanco", tam: "g", adorno: "dorado" }
   };
 
@@ -107,6 +108,22 @@
     return (await todas()).filter(v => v.fin > ahora).sort((a, b) => b.inicio - a.inicio);
   }
 
+  // Enlace de una vela. Lleva su tipo, su hora y su diseño (nunca el nombre ni el mensaje) para que quien lo recibe
+  // recién pagada la vea arder aunque Stripe aún no se haya sincronizado.
+  function enlaceVela(v) {
+    const d = limpiarDiseno(v, v.tipo);
+    const u = new URL("vela.html", location.href);
+    u.searchParams.set("id", v.id);
+    if (v.pendiente) u.searchParams.set("v", [v.tipo, Math.floor(v.inicio / 60000).toString(36), d.forma, d.color, d.tam, d.adorno].join("."));
+    return u.href;
+  }
+  function deEnlace(id, codigo) {
+    const [tipo, min, forma, color, tam, adorno] = String(codigo || "").split(".");
+    const inicio = parseInt(min, 36) * 60000, pasado = Date.now() - inicio;
+    if (!/^[0-9a-f]{12}$/.test(id || "") || !["dia", "semana", "memorial", "anual"].includes(tipo) || !(pasado > -600000 && pasado < 6 * 3600000)) return null;
+    return Object.assign({ id, tipo, inicio, fin: inicio + TIPOS[tipo].horas * 3600000, pendiente: true }, limpiarDiseno({ forma, color, tam, adorno }, tipo));
+  }
+
   // id público de una vela = primeros 12 caracteres hex del SHA-256 del id de la sesión de Stripe
   async function idDeSesion(s) {
     const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
@@ -139,7 +156,18 @@
     const a = codigoAliado();
     return "f-" + d.forma + "_c-" + d.color + "_t-" + d.tam + "_d-" + d.adorno + (a ? "_a-" + a : "");
   }
-  const enlaces = () => window.VELARIO[T.enlaces] || window.VELARIO.enlaces || {};
+  // Los enlaces de prueba de Stripe (test_) no cobran: quien visite la web no debe llegar a ellos.
+  // Para hacer un pago de prueba se entra con ?prueba=1 (vale para esa pestaña).
+  const probando = (() => {
+    try {
+      if (new URLSearchParams(location.search).get("prueba") === "1") sessionStorage.setItem("velario_prueba", "1");
+      return sessionStorage.getItem("velario_prueba") === "1";
+    } catch (e) { return false; }
+  })();
+  const usable = url => !!url && (probando || !url.includes("/test_"));
+  const enlaces = () => Object.fromEntries(Object.entries(window.VELARIO[T.enlaces] || window.VELARIO.enlaces || {}).filter(([, url]) => usable(url)));
+  // Mientras no haya ningún enlace de pago real, la web avisa de que abre muy pronto.
+  const abierto = () => Object.keys(enlaces()).length > 0;
   // ¿Se aplica el precio de primera vela? Solo para la vela de un día, si hay enlace y este navegador no ha comprado.
   const conPrimera = tipo => tipo === "dia" && !!enlaces().primera && !yaCompro();
   function precio(tipo) { return conPrimera(tipo) ? window.VELARIO_PRIMERA.precio : (TIPOS[tipo] || {}).precio; }
@@ -163,7 +191,7 @@
 
   window.Velario = {
     T, TIPOS, FORMAS, TAMS, ADORNOS, COLORES, DEF, limpiarDiseno, opciones, queda, restante, titulo, tiempo, ficha,
-    cargar, activas, todas, guardarPendiente, idDeSesion, mias, esMia, marcarComprada, yaCompro, codigoAliado, referencia, precio, conPrimera,
-    urlPago, urlConsulta, recordarPedido, pedido, normal
+    cargar, activas, todas, guardarPendiente, enlaceVela, deEnlace, idDeSesion, mias, esMia, marcarComprada, yaCompro, codigoAliado, referencia, precio, conPrimera,
+    abierto, urlPago, urlConsulta, recordarPedido, pedido, normal
   };
 })();

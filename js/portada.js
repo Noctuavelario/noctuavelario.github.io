@@ -12,7 +12,7 @@
     sinResultados: "Ahora mismo no hay ninguna vela encendida con ese nombre.",
     tuyaSigue: "Tu vela sigue encendida", ver: "verla",
     descripcion: d => [T.formas[d.forma], T.colores[d.color].toLowerCase(), T.tams[d.tam].toLowerCase(), T.adornos[d.adorno].toLowerCase()].join(", "),
-    sinEnlace: "Los pagos se activarán muy pronto.", marca: "Marca la casilla de arriba para continuar."
+    sinEnlace: "Todavía no se puede encender. Guarda esta página y vuelve en unos días.", abrimos: "Abrimos muy pronto", disena: "Diseñar mi vela", marca: "Marca la casilla de arriba para continuar."
   }, D.T.portada || {});
 
   const MAX_GRADAS = 6, GRADAS_MAS = 4;
@@ -95,11 +95,17 @@
     $("optAdorno").replaceChildren(...D.ADORNOS.map(v => boton("adorno", v, T.adornos[v])));
     $("cajaPrueba").hidden = est.adorno !== "nombre";
     document.querySelectorAll("#duraciones [data-v]").forEach(b => b.setAttribute("aria-pressed", est.tipo === b.dataset.v));
+    // La vela de un año solo se ofrece cuando ya existe su enlace de pago.
+    const ba = document.querySelector('#duraciones [data-v="anual"]'); if (ba) ba.hidden = !window.VELARIO[D.T.enlaces]?.anual;
     const pd = $("precio-dia"); if (pd) pd.textContent = D.TIPOS.dia.precio;
     const np = $("notaPrimera"); np.hidden = !D.conPrimera("dia"); np.textContent = T.primera(window.VELARIO_PRIMERA.precio);
     const pagar = $("pagar"), nota = $("notaPago");
     const url = est.tipo === "eterna" ? D.urlConsulta(T.descripcion(est) + " (" + D.referencia(est) + ")") : D.urlPago(est.tipo, est);
     pagar.textContent = est.tipo === "eterna" ? D.T.consultar : D.T.encender(D.precio(est.tipo));
+    // Aún sin pagos: no se pide aceptar condiciones ni se promete un precio de primera vela.
+    const pronto = !D.abierto();
+    $("acepto").closest("label").hidden = pronto;
+    if (pronto && !url) pagar.textContent = T.abrimos;
     if (url) { pagar.href = url; pagar.removeAttribute("aria-disabled"); nota.hidden = true; }
     else { pagar.removeAttribute("href"); pagar.setAttribute("aria-disabled", "true"); nota.hidden = false; nota.textContent = T.sinEnlace; }
   }
@@ -108,7 +114,8 @@
   }
   function disenador() {
     probador = new E.Escena($("probador"), {
-      alto: w => w < 560 ? Math.round(w * 1.05) : Math.min(560, Math.round(w * .82)),
+      // En el móvil la escena es más baja: se queda fija arriba mientras se elige el diseño.
+      alto: w => innerWidth <= 820 ? Math.min(300, Math.round(w * .66)) : Math.min(560, Math.round(w * .82)),
       pintar: (x, w, h, dpr) => E.pintarCerca(x, w, h, dpr, opcionesPrueba(), null)
     });
     document.querySelector(".controles").addEventListener("click", ev => {
@@ -135,6 +142,7 @@
 
   function iniciar() {
     disenador();
+    if (!D.abierto()) { $("pronto").hidden = false; document.querySelector(".acc .boton").textContent = T.disena; }
     $("buscar").addEventListener("input", buscar);
     actualizar().then(() => { if (bajar) $("altar").scrollIntoView({ block: "center" }); });
     // Cada 5 minutos se vuelven a leer las velas: entran las nuevas y las demás bajan un poco.

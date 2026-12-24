@@ -15,6 +15,20 @@
   const mezc = (h, k) => { const c = RGB(h), o = k > 0 ? 255 : 0, a = Math.min(1, Math.abs(k)); return c.map(v => Math.round(v + (o - v) * a)); };
   const sh = (h, k) => "rgb(" + mezc(h, k).join(",") + ")";
   const rgba = (h, a, k) => "rgba(" + mezc(h, k || 0).join(",") + "," + a + ")";
+  // Color puro de la cera (su canal más alto, a 255): sirve para aclararla y para teñir la luz que la atraviesa.
+  const puro = h => { const c = RGB(h), m = Math.max(...c, 1); return c.map(v => v / m); };
+  // Como sh, pero al aclarar tira hacia el color puro y no hacia el blanco: así un azul encendido sigue siendo azul.
+  // Las ceras muy oscuras (negro, burdeos) se aclaran menos.
+  const cera = (h, k) => {
+    if (k <= 0) return sh(h, k);
+    const c = RGB(h), p = puro(h), a = Math.min(1, k * (lum(h) < 60 ? .55 : 1));
+    return "rgb(" + c.map((v, i) => Math.round(v + (255 * (p[i] * .7 + .3) - v) * a)).join(",") + ")";
+  };
+  // Luz cálida de la llama teñida por la cera; en las ceras oscuras entra menos luz.
+  const brillo = (h, a) => {
+    const p = puro(h), l = [255, 214, 160];
+    return "rgba(" + l.map((v, i) => Math.round(v * p[i])).join(",") + "," + (a * Math.pow(lum(h) / 255, .6)).toFixed(3) + ")";
+  };
   const lum = h => { const [r, g, b] = RGB(h); return .3 * r + .59 * g + .11 * b; };
   const azar = s => { let a = s >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
 
@@ -43,7 +57,7 @@
   }
   function gradCil(ctx, L, W, col, f) {
     const g = ctx.createLinearGradient(L, 0, L + W, 0);
-    [[0,-.62],[.1,-.36],[.3,.0],[.44,.18],[.52,.25],[.62,.1],[.82,-.24],[1,-.66]].forEach(([o, k]) => g.addColorStop(o, sh(col, k * (f || 1))));
+    [[0,-.62],[.1,-.36],[.3,.0],[.44,.18],[.52,.25],[.62,.1],[.82,-.24],[1,-.66]].forEach(([o, k]) => g.addColorStop(o, cera(col, k * (f || 1))));
     return g;
   }
   const LATON = ["#2e200c","#7a5a26","#e9cf86","#fff2c4","#c79f4c","#6a4c1c","#2a1c0a"];
@@ -55,10 +69,10 @@
     ctx.fillStyle = gradCil(ctx, L, W, c); ctx.fill(p);
     ctx.save(); ctx.clip(p);
     let v = ctx.createLinearGradient(0, top, 0, top + Math.min(H, W * 2.4));
-    v.addColorStop(0, "rgba(255,196,120,.42)"); v.addColorStop(.35, "rgba(255,180,100,.12)"); v.addColorStop(1, "rgba(255,170,90,0)");
+    v.addColorStop(0, brillo(c, .42)); v.addColorStop(.35, brillo(c, .12)); v.addColorStop(1, brillo(c, 0));
     ctx.globalCompositeOperation = "screen"; ctx.fillStyle = v; ctx.fillRect(L - 6, top - 20, W + 12, H + 40);
     ctx.globalCompositeOperation = "multiply";
-    v = ctx.createLinearGradient(0, bottom - H * .4, 0, bottom); v.addColorStop(0, "#fff"); v.addColorStop(1, "#7d6a5e");
+    v = ctx.createLinearGradient(0, bottom - H * .4, 0, bottom); v.addColorStop(0, "#fff"); v.addColorStop(1, "#746c68");
     ctx.fillStyle = v; ctx.fillRect(L - 6, bottom - H * .4, W + 12, H * .4 + 6);
     ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = .05; ctx.strokeStyle = "#fff"; ctx.lineWidth = .6;
     for (let i = 1; i < 6; i++) { const xx = L + W * i / 6 + (i % 2) * 1.3; ctx.beginPath(); ctx.moveTo(xx, top); ctx.lineTo(xx + .6, bottom); ctx.stroke(); }
@@ -68,7 +82,7 @@
   function tapa(ctx, x, top, W, ry, c, R) {
     ctx.save();
     let g = ctx.createRadialGradient(x, top, 0, x, top, W / 2);
-    g.addColorStop(0, "rgba(255,238,200,1)"); g.addColorStop(.5, sh(c, .42)); g.addColorStop(1, sh(c, .08));
+    g.addColorStop(0, "rgba(255,238,200,1)"); g.addColorStop(.5, cera(c, .42)); g.addColorStop(1, cera(c, .08));
     ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, top, W / 2, ry, 0, 0, TAU); ctx.fill();
     g = ctx.createRadialGradient(x, top - ry * .1, 0, x, top + ry * .1, W * .42);
     g.addColorStop(0, "rgba(255,246,220,.95)"); g.addColorStop(1, rgba(c, .55, .28));
@@ -99,10 +113,10 @@
       const b = .08 - Math.abs(u) * .5;
       ctx.save(); ctx.translate(.9 * s, .9 * s); ctx.fillStyle = "rgba(0,0,0,.22)"; ctx.fill(p); ctx.restore();
       const g = ctx.createLinearGradient(x0 - dw / 2, 0, x0 + dw / 2, 0);
-      g.addColorStop(0, sh(c, b - .22)); g.addColorStop(.38, sh(c, b + .28)); g.addColorStop(1, sh(c, b - .32));
+      g.addColorStop(0, sh(c, b - .22)); g.addColorStop(.38, cera(c, b + .28)); g.addColorStop(1, sh(c, b - .32));
       ctx.fillStyle = g; ctx.fill(p);
       ctx.save(); ctx.clip(p); ctx.globalCompositeOperation = "screen";
-      const v = ctx.createLinearGradient(0, y0, 0, y0 + len); v.addColorStop(0, "rgba(255,190,110,.38)"); v.addColorStop(1, "rgba(255,190,110,0)");
+      const v = ctx.createLinearGradient(0, y0, 0, y0 + len); v.addColorStop(0, brillo(c, .38)); v.addColorStop(1, brillo(c, 0));
       ctx.fillStyle = v; ctx.fillRect(x0 - dw, y0, dw * 2, len + dw); ctx.restore();
       ctx.strokeStyle = "rgba(255,255,255,.38)"; ctx.lineWidth = .55 * s; ctx.lineCap = "round";
       ctx.beginPath(); ctx.moveTo(x0 - dw * .18, y0 + dw); ctx.lineTo(x0 - dw * .14, y0 + len - dw * .2); ctx.stroke();
@@ -271,7 +285,7 @@
     tapa(ctx, x, wl, Wi, ry * .95, c, R);
     ctx.save(); ctx.clip(jar); ctx.globalCompositeOperation = "screen";
     let g = ctx.createRadialGradient(x, wl - 7 * s, 0, x, wl - 7 * s, W * .95);
-    g.addColorStop(0, "rgba(255,200,120,.36)"); g.addColorStop(1, "rgba(255,170,90,0)");
+    g.addColorStop(0, brillo(c, .36)); g.addColorStop(1, brillo(c, 0));
     ctx.fillStyle = g; ctx.fillRect(L - 5, top - ry - 5, W + 10, H + ry + 10);
     ctx.globalCompositeOperation = "multiply"; ctx.fillStyle = "rgba(120,110,100,.5)"; ctx.fillRect(L, top - ry, W, 4 * s + ry);
     ctx.restore();
