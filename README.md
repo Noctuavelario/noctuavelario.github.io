@@ -1,6 +1,6 @@
 # Noctua Velario: cómo ponerlo en marcha
 
-Noctua Velario es una web estática con un altar de velas en vivo. Los pagos los cobra Stripe y una tarea automática de GitHub lee cada 10 minutos los pagos nuevos y enciende las velas en el altar. No hay servidor ni coste mensual.
+Noctua Velario es una web estática con un altar de velas en vivo. Los pagos los cobra Stripe y una tarea automática de GitHub lee los pagos nuevos (en la práctica, más o menos cada hora) y enciende las velas en el altar. No hay servidor ni coste mensual.
 
 **Tiempo total: unos 30 minutos.** Todo en modo prueba: no se cobra nada real hasta el paso 6.
 
@@ -31,17 +31,29 @@ Noctua Velario es una web estática con un altar de velas en vivo. Los pagos los
 
 1. Pestaña **Actions > Crear enlaces de pago > Run workflow**.
 2. Escribe la dirección de la web (`https://noctuavelario.github.io`) y pulsa Run.
-3. Al terminar, el botón «Encender» del diseñador ya lleva a Stripe: primera vela 1 €, un día 2 €, una semana 5 € y un mes 9 €. También se crean los 4 de la versión en inglés (`en/`: 1, 3, 7 y 12 $). La vela para siempre no tiene enlace fijo: ver «Vela para siempre» más abajo.
+3. Al terminar, el botón «Encender» del diseñador ya lleva a Stripe: primera vela 1 €, un día 2 €, una semana 5 €, un mes 9 € y un año 24 €. También se crean los 5 de la versión en inglés (`en/`: 1, 3, 7, 12 y 29 $). La vela de un año no se enseña en la web hasta que existe su enlace. La vela para siempre no tiene enlace fijo: ver «Vela para siempre» más abajo.
 
 ## 4. Probar una compra (3 min)
 
 1. Abre la web, diseña una vela en «Cuánto tiempo arderá» y pulsa «Encender». La primera vez cobra 1 €; después, la tarifa normal.
 2. Paga con la tarjeta de prueba `4242 4242 4242 4242`, cualquier fecha futura y cualquier CVC.
-3. Te lleva a la página de gracias. En unos 10 minutos la vela aparece en el altar con el diseño elegido. (Puedes forzarlo en **Actions > Sincronizar velas > Run workflow**).
+3. Te lleva a la página de gracias. Tú ves la vela al momento; para los demás aparece con su nombre cuando corre la sincronización, más o menos cada hora. (Puedes forzarlo en **Actions > Sincronizar velas > Run workflow**).
 
 ## 5. Rellenar los datos legales
 
 En `legal/aviso-legal.html`, `legal/condiciones.html` y `legal/privacidad.html` sustituye `[NOMBRE Y APELLIDOS]`, `[NIF]`, `[DIRECCIÓN…]`, `[CORREO DE CONTACTO]` y `[FECHA DE PUBLICACIÓN]`. La ley (LSSI, art. 10) obliga a mostrar estos datos del titular. Pon también el correo en `js/config.js`.
+
+## 5b. Mudar la web a Cloudflare Pages (antes de cobrar de verdad, 10 min, gratis)
+
+GitHub Pages [no permite usarlo para un negocio o una tienda en línea](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits). Cloudflare Pages lee este mismo repositorio, y además cada vela aparece en el altar de todos en menos de un minuto (`functions/data/velas.json.js` consulta Stripe en el momento).
+
+1. Crea una cuenta gratis en [dash.cloudflare.com/sign-up](https://dash.cloudflare.com/sign-up). No hace falta tarjeta.
+2. **Workers & Pages > Create > Pages > Connect to Git** y elige el repositorio `noctuavelario.github.io`.
+3. Nombre del proyecto: `noctua-velario` (la dirección será `https://noctua-velario.pages.dev` si está libre). Sin «build command»; en «output directory», `/`.
+4. En **Settings > Variables and Secrets** añade el secreto `STRIPE_SECRET_KEY` con una clave restringida de Stripe que solo tenga lectura de Checkout Sessions. No la pegues en ningún chat. Vuelve a desplegar.
+5. Avisa a Claude de la dirección nueva: cambia los enlaces de la web, la política de privacidad (Cloudflare en lugar de GitHub como alojamiento) y se vuelven a crear los enlaces de pago con esa dirección.
+
+La tarea de GitHub sigue como copia de seguridad: si Stripe no responde, la web enseña su última lista.
 
 ## 6. Pasar a cobro real (cuando decidas)
 
@@ -57,7 +69,7 @@ Los enlaces de pago admiten códigos de descuento. En Stripe: **Productos > Cupo
 ## Vela para siempre (precio a consultar)
 
 1. El cliente pulsa «Consultar precio» y te llega un correo con el diseño elegido (por ejemplo `f-fina_c-blanco_t-g_d-dorado`).
-2. Le respondes con el precio (mínimo 15 € o 19 $).
+2. Le respondes con el precio (mínimo 49 € o 59 $).
 3. **Actions > Crear enlaces de pago > Run workflow** con la dirección de la web, `eterna_importe` en céntimos (3000 = 30 €), `eterna_moneda` (eur o usd) y `eterna_diseno` con el diseño del correo.
 4. En el registro de la tarea aparece el enlace de pago. Se lo envías al cliente. Al pagar, su vela aparece en «Las que nunca se apagan».
 
@@ -86,6 +98,8 @@ Está en `en/` (`https://noctuavelario.github.io/en/`), con precios en dólares 
 | `js/velas.js` | Datos de las velas, enlaces de pago con el diseño, velas propias |
 | `js/portada.js`, `js/pagina-*.js` | Lógica de cada página |
 | `fonts/` | Tipografías alojadas en la propia web (sin llamadas a Google) |
+| `scripts/logica-velas.mjs` | Convierte pagos de Stripe en velas (lo usan la tarea de GitHub y Cloudflare) |
+| `functions/data/velas.json.js` | Lista de velas al momento, solo en Cloudflare Pages |
 | `scripts/sincronizar.mjs` | Lee los pagos de Stripe y genera `data/velas.json` |
 | `scripts/crear-enlaces.mjs` | Crea productos y enlaces de pago en Stripe |
 | `.github/workflows/` | Tareas automáticas de GitHub |
@@ -93,3 +107,9 @@ Está en `en/` (`https://noctuavelario.github.io/en/`), con precios en dólares 
 ## Aliados (enlaces con código)
 
 Añade `?a=codigo` a la dirección de la web (`noctuavelario.github.io/?a=tanatorio-perez`). La web guarda el código 30 días y lo envía a Stripe dentro de `client_reference_id`, al final del diseño: `f-pilar_c-burdeos_t-g_d-nombre_a-tanatorio-perez` (forma, color, tamaño, adorno y aliado). Se ve en el detalle de cada pago; para contar las ventas de un aliado, busca en Stripe los pagos cuyo `client_reference_id` termina en `_a-tanatorio-perez`. Página para enseñar a los aliados: `aliados.html`. Vela de ejemplo: `vela.html?id=ejemplo` (no sale en el altar).
+
+## Páginas de ayuda (`ayuda/`)
+
+Cuatro páginas con mensajes para copiar e ideas (duelo, aniversario, exámenes y quien vive lejos) y una portada que las reúne, para que lleguen visitas gratis desde Google y Pinterest. Cada mensaje es un `<li>` dentro de `<ul class="frases">`; los botones de copiar y WhatsApp los pone `js/pagina-ayuda.js`. Al añadir una página, ponla también en `ayuda/index.html` y en `sitemap.xml`. Si cambia la dirección de la web (Cloudflare), hay que cambiarla en `sitemap.xml`, `robots.txt` y las etiquetas `canonical`, `hreflang` y `og:` de `ayuda/` y `en/help/`.
+
+En inglés están en `en/help/`: las mismas cuatro. Los textos de los botones van en `ayuda`, dentro de `en/js/textos-en.js`; en el móvil, «Send» abre el menú de compartir del teléfono.
