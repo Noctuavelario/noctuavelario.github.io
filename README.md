@@ -110,6 +110,6 @@ Añade `?a=codigo` a la dirección de la web (`noctuavelario.github.io/?a=tanato
 
 ## Páginas de ayuda (`ayuda/`)
 
-Tres páginas con mensajes para copiar e ideas (duelo, aniversario y exámenes) y una portada que las reúne, para que lleguen visitas gratis desde Google y Pinterest. Cada mensaje es un `<li>` dentro de `<ul class="frases">`; los botones de copiar y WhatsApp los pone `js/pagina-ayuda.js`. Al añadir una página, ponla también en `ayuda/index.html` y en `sitemap.xml`. Si cambia la dirección de la web (Cloudflare), hay que cambiarla en `sitemap.xml`, `robots.txt` y las etiquetas `canonical`, `hreflang` y `og:` de `ayuda/` y `en/help/`.
+Cuatro páginas con mensajes para copiar e ideas (duelo, aniversario, exámenes y quien vive lejos) y una portada que las reúne, para que lleguen visitas gratis desde Google y Pinterest. Cada mensaje es un `<li>` dentro de `<ul class="frases">`; los botones de copiar y WhatsApp los pone `js/pagina-ayuda.js`. Al añadir una página, ponla también en `ayuda/index.html` y en `sitemap.xml`. Si cambia la dirección de la web (Cloudflare), hay que cambiarla en `sitemap.xml`, `robots.txt` y las etiquetas `canonical`, `hreflang` y `og:` de `ayuda/` y `en/help/`.
 
-En inglés están en `en/help/`: las mismas tres y una más para quien vive lejos (`thinking-of-you-messages.html`). Los textos de los botones van en `ayuda`, dentro de `en/js/textos-en.js`; en el móvil, «Send» abre el menú de compartir del teléfono.
+En inglés están en `en/help/`: las mismas cuatro. Los textos de los botones van en `ayuda`, dentro de `en/js/textos-en.js`; en el móvil, «Send» abre el menú de compartir del teléfono.
