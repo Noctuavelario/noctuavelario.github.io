@@ -57,6 +57,7 @@ header.barra{max-width:1240px;margin:0 auto;padding:16px 18px;display:flex;align
 .heroe .texto h1{font-size:clamp(40px,5.2vw,66px)}
 .heroe .texto p{font-family:"Cormorant Garamond",serif;font-size:clamp(19px,1.8vw,23px);color:#efe4d3;line-height:1.4;margin:12px 0 18px}
 @media(max-width:700px){.heroe .texto{width:auto;padding:26px 22px 0;margin-bottom:22px}.heroe .texto h1{margin-bottom:22px;line-height:1.08}.heroe .texto p{margin:0 0 30px;line-height:1.5}}
+.heroe .texto .pronto{font:400 .95rem/1.5 Lato,system-ui,sans-serif;color:var(--oro2);margin:16px 0 0}
 .contador{color:var(--suave);text-align:center;margin:6px 16px 0}
 .mias{text-align:center;margin:4px 0 0;color:var(--oro2)}
 .mias p{margin:2px 0}

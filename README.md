@@ -35,7 +35,9 @@ Noctua Velario es una web estática con un altar de velas en vivo. Los pagos los
 
 ## 4. Probar una compra (3 min)
 
-1. Abre la web, diseña una vela en «Cuánto tiempo arderá» y pulsa «Encender». La primera vez cobra 1 €; después, la tarifa normal.
+Mientras los enlaces de pago sean de prueba (`test_`), la web dice «Abrimos muy pronto» y nadie puede llegar al pago. El aviso se quita solo al crear los enlaces reales.
+
+1. Abre la web **añadiendo `?prueba=1` al final de la dirección** (`https://noctuavelario.github.io/?prueba=1`; vale para esa pestaña), diseña una vela en «Cuánto tiempo arderá» y pulsa «Encender». La primera vez cobra 1 €; después, la tarifa normal.
 2. Paga con la tarjeta de prueba `4242 4242 4242 4242`, cualquier fecha futura y cualquier CVC.
 3. Te lleva a la página de gracias. Tú ves la vela al momento; para los demás aparece con su nombre cuando corre la sincronización, más o menos cada hora. (Puedes forzarlo en **Actions > Sincronizar velas > Run workflow**).
 

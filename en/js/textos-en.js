@@ -20,7 +20,7 @@ window.VELARIO_TXT = {
     primera: p => "Your first one-day candle costs " + p + ".",
     sinResultados: "No candle with that name is burning right now.",
     tuyaSigue: "Your candle is still burning", ver: "see it",
-    sinEnlace: "Payments will open very soon.", marca: "Tick the box above to continue."
+    sinEnlace: "You can\u2019t light it just yet. Save this page and come back in a few days.", abrimos: "Opening very soon", disena: "Design my candle", marca: "Tick the box above to continue."
   },
   vela: {
     noAparece: "This candle does not appear yet",

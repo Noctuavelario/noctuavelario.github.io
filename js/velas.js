@@ -156,7 +156,18 @@
     const a = codigoAliado();
     return "f-" + d.forma + "_c-" + d.color + "_t-" + d.tam + "_d-" + d.adorno + (a ? "_a-" + a : "");
   }
-  const enlaces = () => window.VELARIO[T.enlaces] || window.VELARIO.enlaces || {};
+  // Los enlaces de prueba de Stripe (test_) no cobran: quien visite la web no debe llegar a ellos.
+  // Para hacer un pago de prueba se entra con ?prueba=1 (vale para esa pestaña).
+  const probando = (() => {
+    try {
+      if (new URLSearchParams(location.search).get("prueba") === "1") sessionStorage.setItem("velario_prueba", "1");
+      return sessionStorage.getItem("velario_prueba") === "1";
+    } catch (e) { return false; }
+  })();
+  const usable = url => !!url && (probando || !url.includes("/test_"));
+  const enlaces = () => Object.fromEntries(Object.entries(window.VELARIO[T.enlaces] || window.VELARIO.enlaces || {}).filter(([, url]) => usable(url)));
+  // Mientras no haya ningún enlace de pago real, la web avisa de que abre muy pronto.
+  const abierto = () => Object.keys(enlaces()).length > 0;
   // ¿Se aplica el precio de primera vela? Solo para la vela de un día, si hay enlace y este navegador no ha comprado.
   const conPrimera = tipo => tipo === "dia" && !!enlaces().primera && !yaCompro();
   function precio(tipo) { return conPrimera(tipo) ? window.VELARIO_PRIMERA.precio : (TIPOS[tipo] || {}).precio; }
@@ -181,6 +192,6 @@
   window.Velario = {
     T, TIPOS, FORMAS, TAMS, ADORNOS, COLORES, DEF, limpiarDiseno, opciones, queda, restante, titulo, tiempo, ficha,
     cargar, activas, todas, guardarPendiente, enlaceVela, deEnlace, idDeSesion, mias, esMia, marcarComprada, yaCompro, codigoAliado, referencia, precio, conPrimera,
-    urlPago, urlConsulta, recordarPedido, pedido, normal
+    abierto, urlPago, urlConsulta, recordarPedido, pedido, normal
   };
 })();
